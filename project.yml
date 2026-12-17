@@ -1,0 +1,45 @@
+name: TFK
+options:
+  bundleIdPrefix: com.ardatufekci
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  TFK:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Resources
+    info:
+      path: Support/Info.plist
+      properties:
+        CFBundleDisplayName: TFK
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: ""
+        UIRequiresFullScreen: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        NSPhotoLibraryUsageDescription: Videolarını ve fotoğraflarını kurguya eklemek için galerine erişmem gerekiyor.
+        NSPhotoLibraryAddUsageDescription: Dışa aktardığın videoyu galerine kaydetmek için izin gerekiyor.
+        NSMicrophoneUsageDescription: Seslendirme kaydı için mikrofon gerekiyor.
+        NSSpeechRecognitionUsageDescription: Otomatik altyazı için konuşmayı yazıya çeviriyorum. Ses cihazında işlenir.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ardatufekci.tfk
+        PRODUCT_NAME: TFK
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_BITCODE: NO
+        SWIFT_STRICT_CONCURRENCY: minimal

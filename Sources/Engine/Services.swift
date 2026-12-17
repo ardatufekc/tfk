@@ -1,0 +1,335 @@
+import Foundation
+import AVFoundation
+import Photos
+import Speech
+import UIKit
+
+// MARK: - Küçük kareler
+
+@MainActor
+final class ThumbnailStore: ObservableObject {
+    struct Strip {
+        let interval: Double
+        var images: [UIImage]
+    }
+
+    @Published private(set) var strips: [String: Strip] = [:]
+    private var pending: Set<String> = []
+
+    func request(_ name: String, kind: MediaKind, duration: Double) {
+        guard strips[name] == nil, !pending.contains(name) else { return }
+        pending.insert(name)
+
+        if kind == .image {
+            Task.detached(priority: .utility) {
+                let url = MediaStore.url(for: name)
+                let thumb = UIImage(contentsOfFile: url.path)?.preparingThumbnail(of: CGSize(width: 120, height: 120))
+                await MainActor.run {
+                    if let thumb { self.strips[name] = Strip(interval: 1_000_000, images: [thumb]) }
+                    self.pending.remove(name)
+                }
+            }
+            return
+        }
+
+        Task {
+            let interval = max(0.5, duration / 60)
+            let count = max(1, Int(ceil(duration / interval)))
+            let gen = AVAssetImageGenerator(asset: AVURLAsset(url: MediaStore.url(for: name)))
+            gen.appliesPreferredTrackTransform = true
+            gen.maximumSize = CGSize(width: 110, height: 110)
+            gen.requestedTimeToleranceBefore = CMTime(seconds: interval / 2, preferredTimescale: 600)
+            gen.requestedTimeToleranceAfter = CMTime(seconds: interval / 2, preferredTimescale: 600)
+
+            var images: [UIImage] = []
+            for i in 0..<count {
+                let t = max(0, min(duration - 0.05, Double(i) * interval + interval / 2))
+                if let cg = try? await gen.image(at: CMTime(seconds: t, preferredTimescale: 600)).image {
+                    images.append(UIImage(cgImage: cg))
+                } else if let last = images.last {
+                    images.append(last)
+                }
+                if i % 12 == 11 { strips[name] = Strip(interval: interval, images: images) }
+            }
+            strips[name] = Strip(interval: interval, images: images)
+            pending.remove(name)
+        }
+    }
+
+    func image(_ name: String, at t: Double) -> UIImage? {
+        guard let s = strips[name], !s.images.isEmpty else { return nil }
+        return s.images[min(s.images.count - 1, max(0, Int(t / s.interval)))]
+    }
+}
+
+// MARK: - Ses araçları
+
+enum AudioTools {
+    /// Bir dosyanın belirli aralığındaki sesi m4a olarak dışa aktarır
+    static func exportM4A(fileName: String, from start: Double, to end: Double, title: String) async throws -> URL {
+        let asset = AVURLAsset(url: MediaStore.url(for: fileName))
+        let comp = AVMutableComposition()
+        guard let src = try await asset.loadTracks(withMediaType: .audio).first,
+              let t = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
+            throw NSError(domain: "TFK", code: 2, userInfo: [NSLocalizedDescriptionKey: "Bu dosyada ses yok."])
+        }
+        try t.insertTimeRange(CMTimeRange(start: CompositionBuilder.time(start), end: CompositionBuilder.time(end)), of: src, at: .zero)
+        let safe = title.replacingOccurrences(of: "/", with: "-").prefix(40)
+        let url = MediaStore.exportsDir.appendingPathComponent("\(safe)-\(Int(Date().timeIntervalSince1970)).m4a")
+        try await exportAudio(comp, to: url)
+        return url
+    }
+
+    static func exportAudio(_ asset: AVAsset, to url: URL, timeRange: CMTimeRange? = nil) async throws {
+        try? FileManager.default.removeItem(at: url)
+        guard let s = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
+            throw NSError(domain: "TFK", code: 3, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
+        }
+        s.outputURL = url
+        s.outputFileType = .m4a
+        if let timeRange { s.timeRange = timeRange }
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            s.exportAsynchronously { c.resume() }
+        }
+        if s.status != .completed {
+            throw s.error ?? NSError(domain: "TFK", code: 4, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
+        }
+    }
+}
+
+// MARK: - Seslendirme
+
+@MainActor
+final class VoiceRecorder: NSObject, ObservableObject {
+    @Published var isRecording = false
+    @Published var elapsed: Double = 0
+    private var recorder: AVAudioRecorder?
+    private var timer: Timer?
+    private(set) var fileName: String?
+
+    func requestPermission() async -> Bool {
+        await withCheckedContinuation { c in
+            AVAudioSession.sharedInstance().requestRecordPermission { ok in c.resume(returning: ok) }
+        }
+    }
+
+    func start() throws {
+        let session = AVAudioSession.sharedInstance()
+        try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetooth])
+        try session.setActive(true)
+        let name = MediaStore.newFileName(ext: "m4a")
+        let rec = try AVAudioRecorder(url: MediaStore.url(for: name), settings: [
+            AVFormatIDKey: kAudioFormatMPEG4AAC,
+            AVSampleRateKey: 44100,
+            AVNumberOfChannelsKey: 1,
+            AVEncoderAudioQualityKey: AVAudioQuality.high.rawValue
+        ])
+        rec.record()
+        recorder = rec
+        fileName = name
+        isRecording = true
+        elapsed = 0
+        timer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.elapsed = self?.recorder?.currentTime ?? 0 }
+        }
+    }
+
+    func stop() -> (String, Double)? {
+        timer?.invalidate()
+        timer = nil
+        let duration = recorder?.currentTime ?? 0
+        recorder?.stop()
+        recorder = nil
+        isRecording = false
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        guard let name = fileName, duration > 0.2 else { return nil }
+        return (name, duration)
+    }
+}
+
+// MARK: - Otomatik altyazı
+
+enum AutoCaptioner {
+    struct Word {
+        var text: String
+        var start: Double
+        var end: Double
+    }
+
+    static func authorize() async -> Bool {
+        await withCheckedContinuation { c in
+            SFSpeechRecognizer.requestAuthorization { status in c.resume(returning: status == .authorized) }
+        }
+    }
+
+    static func run(project: EditorProject, localeID: String, maxWords: Int,
+                    progress: @escaping (Double) -> Void) async throws -> [TextItem] {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else {
+            throw NSError(domain: "TFK", code: 10, userInfo: [NSLocalizedDescriptionKey: "Bu dil için konuşma tanıma şu an kullanılamıyor."])
+        }
+        let comp = try await CompositionBuilder.speechAudio(project)
+        let total = project.duration
+        guard total > 0.3, !comp.tracks.isEmpty else {
+            throw NSError(domain: "TFK", code: 11, userInfo: [NSLocalizedDescriptionKey: "Videoda konuşma sesi bulunamadı."])
+        }
+
+        let onDevice = recognizer.supportsOnDeviceRecognition
+        let chunk = onDevice ? min(total, 600) : 50.0
+        var words: [Word] = []
+        var offset = 0.0
+        while offset < total - 0.2 {
+            let len = min(chunk, total - offset)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("tfk_speech_\(Int(offset)).m4a")
+            try await AudioTools.exportAudio(comp, to: url, timeRange: CMTimeRange(start: CompositionBuilder.time(offset),
+                                                                                   duration: CompositionBuilder.time(len)))
+            let found = try await recognize(url, recognizer: recognizer, onDevice: onDevice)
+            words += found.map { Word(text: $0.text, start: $0.start + offset, end: $0.end + offset) }
+            try? FileManager.default.removeItem(at: url)
+            offset += len
+            progress(min(1, offset / total))
+        }
+        return group(words, maxWords: maxWords, style: project.captionStyle)
+    }
+
+    private static func recognize(_ url: URL, recognizer: SFSpeechRecognizer, onDevice: Bool) async throws -> [Word] {
+        let request = SFSpeechURLRecognitionRequest(url: url)
+        request.shouldReportPartialResults = false
+        request.requiresOnDeviceRecognition = onDevice
+        request.addsPunctuation = true
+        request.taskHint = .dictation
+
+        return try await withCheckedThrowingContinuation { c in
+            var done = false
+            recognizer.recognitionTask(with: request) { result, error in
+                if done { return }
+                if let result, result.isFinal {
+                    done = true
+                    let ws = result.bestTranscription.segments.map {
+                        Word(text: $0.substring, start: $0.timestamp, end: $0.timestamp + $0.duration)
+                    }
+                    c.resume(returning: ws)
+                } else if let error {
+                    done = true
+                    let ns = error as NSError
+                    // Konuşma bulunamadıysa boş dön
+                    if ns.code == 1110 || ns.code == 203 { c.resume(returning: []) } else { c.resume(throwing: error) }
+                }
+            }
+        }
+    }
+
+    private static func group(_ words: [Word], maxWords: Int, style: TextStyle) -> [TextItem] {
+        var items: [TextItem] = []
+        var current: [Word] = []
+        func flush() {
+            guard let f = current.first, let l = current.last else { return }
+            let text = current.map(\.text).joined(separator: " ")
+            items.append(TextItem(text: text, start: f.start, end: max(l.end, f.start + 0.4), isCaption: true,
+                                  style: style, transform: Transform2D(y: 0.3)))
+            current = []
+        }
+        for w in words {
+            if let last = current.last {
+                let gap = w.start - last.end
+                let span = w.end - (current.first?.start ?? w.start)
+                if current.count >= maxWords || gap > 0.7 || span > 3.2 { flush() }
+            }
+            current.append(w)
+            if let ch = w.text.last, ".?!…".contains(ch) { flush() }
+        }
+        flush()
+        // Ardışık altyazılar çakışmasın, aralar kısaysa birleşsin
+        for i in 0..<max(0, items.count - 1) {
+            if items[i].end > items[i + 1].start { items[i].end = items[i + 1].start }
+            else if items[i + 1].start - items[i].end < 0.25 { items[i].end = items[i + 1].start }
+        }
+        return items
+    }
+}
+
+// MARK: - Dışa aktarma
+
+@MainActor
+final class ExportController: ObservableObject {
+    enum State: Equatable {
+        case idle
+        case exporting(Double)
+        case done(URL)
+        case failed(String)
+    }
+
+    @Published var state: State = .idle
+    @Published var savedToPhotos = false
+    @Published var photosDenied = false
+    @Published var outputSize: CGSize = .zero
+
+    private var session: AVAssetExportSession?
+
+    func start(project: EditorProject) {
+        state = .exporting(0)
+        savedToPhotos = false
+        photosDenied = false
+
+        Task {
+            do {
+                let size = project.renderSize(project.export.resolution)
+                outputSize = size
+                let built = try await CompositionBuilder.build(project, renderSize: size, fps: project.export.fps)
+                let preset = project.export.codec == .hevc ? AVAssetExportPresetHEVCHighestQuality : AVAssetExportPresetHighestQuality
+                guard let s = AVAssetExportSession(asset: built.composition, presetName: preset) else {
+                    state = .failed("Dışa aktarma başlatılamadı.")
+                    return
+                }
+                let url = MediaStore.exportsDir.appendingPathComponent("TFK-\(Int(Date().timeIntervalSince1970)).mp4")
+                try? FileManager.default.removeItem(at: url)
+                s.outputURL = url
+                s.outputFileType = .mp4
+                s.videoComposition = built.videoComposition
+                s.audioMix = built.audioMix
+                s.shouldOptimizeForNetworkUse = true
+                session = s
+
+                let poll = Task { @MainActor in
+                    while !Task.isCancelled {
+                        if case .exporting = self.state { self.state = .exporting(Double(s.progress)) }
+                        try? await Task.sleep(nanoseconds: 200_000_000)
+                    }
+                }
+                await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+                    s.exportAsynchronously { c.resume() }
+                }
+                poll.cancel()
+
+                switch s.status {
+                case .completed:
+                    state = .done(url)
+                    await saveToPhotos(url)
+                case .cancelled:
+                    state = .idle
+                default:
+                    state = .failed(s.error?.localizedDescription ?? "Bilinmeyen bir hata oluştu.")
+                }
+            } catch {
+                state = .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    func cancel() { session?.cancelExport() }
+
+    func saveToPhotos(_ url: URL) async {
+        let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
+        guard status == .authorized || status == .limited else {
+            photosDenied = true
+            return
+        }
+        do {
+            try await PHPhotoLibrary.shared().performChanges {
+                PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
+            }
+            savedToPhotos = true
+        } catch {
+            photosDenied = true
+        }
+    }
+}
