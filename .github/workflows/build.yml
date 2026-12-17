@@ -45,7 +45,14 @@ jobs:
 
       - name: Hata özeti
         if: failure()
-        run: grep -E "error:" build.log | sort -u | head -80 || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          grep -E "error:" build.log | sort -u | head -120 > errors.txt || true
+          cat errors.txt
+          head -c 200000 build.log > build-log.txt || true
+          gh release delete build-log --yes --cleanup-tag || true
+          gh release create build-log errors.txt build-log.txt --title "Derleme hatası" --notes "${GITHUB_SHA::7}" --prerelease || true
 
       - name: IPA paketle
         run: |
