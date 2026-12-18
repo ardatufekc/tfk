@@ -308,7 +308,7 @@ enum AudioFX {
 
         try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 4096)
         try engine.start()
-        player.scheduleFile(file, at: nil)
+        player.scheduleFile(file, at: nil, completionHandler: nil)
         player.play()
 
         let outName = MediaStore.newFileName(ext: "m4a")
