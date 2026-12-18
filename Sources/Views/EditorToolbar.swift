@@ -62,7 +62,8 @@ struct EditorToolbar: View {
         ToolButton(icon: "camera.filters", title: "Filtre") { selectClipAtPlayhead(); open(.filter) }
         ToolButton(icon: "slider.horizontal.3", title: "Ayarla") { selectClipAtPlayhead(); open(.adjust) }
         ToolButton(icon: "aspectratio", title: "Format") { open(.canvas) }
-        ToolButton(icon: "photo.on.rectangle", title: "Klip ekle") { openPicker(.main) }
+        ToolButton(icon: "photo.on.rectangle", title: "Kapak") { open(.cover) }
+        ToolButton(icon: "plus.rectangle.on.rectangle", title: "Klip ekle") { openPicker(.main) }
     }
 
     @ViewBuilder private func submenuTools(_ m: Submenu) -> some View {
@@ -113,6 +114,7 @@ struct EditorToolbar: View {
         ToolButton(icon: "move.3d", title: "Dönüştür") { open(.transform) }
         ToolButton(icon: "camera.filters", title: "Filtre") { open(.filter) }
         ToolButton(icon: "slider.horizontal.3", title: "Ayarla") { open(.adjust) }
+        ToolButton(icon: "wand.and.stars", title: "Yeşil ekran", active: clip?.chroma.enabled ?? false) { open(.chroma) }
         if clip?.kind == .video {
             ToolButton(icon: "snowflake", title: "Dondur") { Task { await vm.freezeFrame() } }
         }

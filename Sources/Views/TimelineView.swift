@@ -77,6 +77,15 @@ struct TimelineView: View {
                 }
                 .padding(.top, TimelineLayout.rulerH + 4)
 
+                if let snap = vm.snapIndicator {
+                    Rectangle()
+                        .fill(Theme.snap)
+                        .frame(width: 1.5)
+                        .frame(maxHeight: .infinity)
+                        .offset(x: originX + CGFloat(snap * pps))
+                        .allowsHitTesting(false)
+                }
+
                 Rectangle()
                     .fill(Color.white)
                     .frame(width: 2)

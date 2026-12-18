@@ -3,7 +3,7 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 enum EditorSheet: String, Identifiable {
-    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover
+    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover, cover
     var id: String { rawValue }
 }
 
@@ -20,7 +20,13 @@ enum Submenu {
 }
 
 struct EditorView: View {
-    @StateObject private var vm = EditorViewModel()
+    @StateObject private var vm: EditorViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    init(projectID: UUID) {
+        _vm = StateObject(wrappedValue: EditorViewModel(projectID: projectID))
+    }
+
     @StateObject private var thumbs = ThumbnailStore()
     @StateObject private var exporter = ExportController()
 
@@ -32,7 +38,6 @@ struct EditorView: View {
     @State private var showImporter = false
     @State private var importerMode: ImporterMode = .audio
     @State private var shareURL: URL?
-    @State private var confirmNew = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -93,10 +98,8 @@ struct EditorView: View {
         } message: {
             Text(vm.errorMessage ?? "")
         }
-        .confirmationDialog("Yeni proje başlatılsın mı?", isPresented: $confirmNew, titleVisibility: .visible) {
-            Button("Yeni proje", role: .destructive) { vm.newProject() }
-        } message: {
-            Text("Mevcut proje temizlenir. Geri al ile geri getirebilirsin.")
+        .onChange(of: sheet) { s in
+            vm.coverEditing = (s == .cover)
         }
     }
 
@@ -115,13 +118,22 @@ struct EditorView: View {
 
     private var topBar: some View {
         HStack(spacing: 14) {
+            Button {
+                vm.close()
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 17, weight: .bold))
+                    .frame(width: 32, height: 32)
+            }
             Menu {
-                Button { confirmNew = true } label: { Label("Yeni proje", systemImage: "doc.badge.plus") }
+                Button { sheet = .cover } label: { Label("Kapak seç", systemImage: "photo.on.rectangle") }
                 Button { sheet = .canvas } label: { Label("Format ve arka plan", systemImage: "aspectratio") }
             } label: {
-                Text("TFK")
-                    .font(.system(size: 20, weight: .black))
-                    .foregroundStyle(Theme.accent)
+                Image("Wordmark")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(height: 20)
             }
             Spacer()
             Button { vm.undo() } label: { Image(systemName: "arrow.uturn.backward") }
@@ -136,7 +148,7 @@ struct EditorView: View {
                     .font(.system(size: 14, weight: .bold))
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
-                    .background(Theme.accent, in: Capsule())
+                    .background(Theme.gradient, in: Capsule())
                     .foregroundStyle(.white)
             }
             .disabled(vm.project.clips.isEmpty)
@@ -161,6 +173,11 @@ struct EditorView: View {
             }
             Button { vm.step(frames: 1) } label: { Image(systemName: "forward.frame.fill") }
             Spacer()
+            Button { vm.snapEnabled.toggle(); vm.flash(vm.snapEnabled ? "Mıknatıs açık" : "Mıknatıs kapalı") } label: {
+                Image(systemName: "arrow.right.and.line.vertical.and.arrow.left")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(vm.snapEnabled ? Theme.snap : Color.gray)
+            }
             if vm.supportsKeyframes {
                 Button { vm.toggleKeyframe() } label: {
                     Image(systemName: vm.hasKeyframeAtPlayhead ? "diamond.fill" : "plus.diamond")
@@ -187,7 +204,7 @@ struct EditorView: View {
                     Image(systemName: "plus")
                         .font(.system(size: 30, weight: .bold))
                         .frame(width: 72, height: 72)
-                        .background(Theme.accent, in: RoundedRectangle(cornerRadius: 20))
+                        .background(Theme.gradient, in: RoundedRectangle(cornerRadius: 20))
                     Text("Video veya fotoğraf ekle")
                         .font(.system(size: 16, weight: .semibold))
                 }
@@ -250,7 +267,8 @@ struct EditorView: View {
         case .filter: FilterSheet(vm: vm).presentationDetents([.height(260)])
         case .transform: TransformSheet(vm: vm).presentationDetents([.height(380)])
         case .blend: BlendSheet(vm: vm).presentationDetents([.height(260)])
-        case .chroma: ChromaSheet(vm: vm).presentationDetents([.height(320)])
+        case .chroma: ChromaSheet(vm: vm, startEyedropper: { sheet = nil; vm.pause(); vm.eyedropperActive = true })
+            .presentationDetents([.height(360)])
         case .text: TextEditSheet(vm: vm, openFontImporter: { sheet = nil; openImporter(.font) })
             .presentationDetents([.height(380), .large])
         case .captions: CaptionListSheet(vm: vm, openAuto: { sheet = .autoCaption }).presentationDetents([.medium, .large])
@@ -258,7 +276,8 @@ struct EditorView: View {
         case .canvas: CanvasSheet(vm: vm).presentationDetents([.height(360)])
         case .export: ExportSheet(vm: vm, exporter: exporter, share: { url in sheet = nil; shareURL = url })
             .presentationDetents([.large]).interactiveDismissDisabled(isExporting)
-        case .transition: TransitionSheet(vm: vm).presentationDetents([.height(300)])
+        case .transition: TransitionSheet(vm: vm).presentationDetents([.medium, .large])
+        case .cover: CoverSheet(vm: vm).presentationDetents([.height(330)])
         case .voiceover: VoiceoverSheet(vm: vm).presentationDetents([.height(300)]).interactiveDismissDisabled(true)
         }
     }

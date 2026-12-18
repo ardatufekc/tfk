@@ -52,6 +52,26 @@ struct PreviewView: View {
                         .position(box.center)
                         .allowsHitTesting(false)
                 }
+                if vm.coverEditing, !vm.project.coverTitle.isEmpty {
+                    let item = TextItem(text: vm.project.coverTitle, start: 0, end: 1, style: vm.project.coverStyle, transform: Transform2D())
+                    let img = TextRenderer.image(for: item, canvas: size)
+                    Image(uiImage: img)
+                        .resizable()
+                        .frame(width: img.size.width, height: img.size.height)
+                        .position(x: w / 2, y: h / 2)
+                        .allowsHitTesting(false)
+                }
+                if vm.eyedropperActive {
+                    VStack {
+                        Label("Silinecek renge dokun", systemImage: "eyedropper")
+                            .font(.system(size: 13, weight: .semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .background(.ultraThinMaterial, in: Capsule())
+                            .padding(.top, 10)
+                        Spacer()
+                    }
+                    .allowsHitTesting(false)
+                }
                 if snapX {
                     Rectangle().fill(Theme.accent).frame(width: 1, height: h).position(x: w / 2, y: h / 2).allowsHitTesting(false)
                 }
@@ -63,7 +83,13 @@ struct PreviewView: View {
             .clipped()
             .contentShape(Rectangle())
             .gesture(manipulation(canvas: size))
-            .simultaneousGesture(SpatialTapGesture().onEnded { v in hitTest(v.location, canvas: size) })
+            .simultaneousGesture(SpatialTapGesture().onEnded { v in
+                if vm.eyedropperActive {
+                    Task { await vm.pickChromaColor(at: v.location, canvas: size) }
+                } else {
+                    hitTest(v.location, canvas: size)
+                }
+            })
             .position(x: geo.size.width / 2, y: geo.size.height / 2)
         }
     }
@@ -137,7 +163,7 @@ struct PreviewView: View {
     }
 
     private func start() -> Bool {
-        guard vm.supportsTransform else { return false }
+        guard vm.supportsTransform, !vm.eyedropperActive else { return false }
         if origin == nil {
             vm.pause()
             vm.beginLive()

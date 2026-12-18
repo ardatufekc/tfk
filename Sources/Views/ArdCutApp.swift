@@ -1,10 +1,10 @@
 import SwiftUI
 
 @main
-struct TFKApp: App {
+struct ArdCutApp: App {
     var body: some Scene {
         WindowGroup {
-            EditorView()
+            HomeView()
                 .preferredColorScheme(.dark)
                 .tint(Theme.accent)
         }
@@ -12,13 +12,17 @@ struct TFKApp: App {
 }
 
 enum Theme {
-    static let accent = Color(red: 1.0, green: 0.36, blue: 0.22)
+    static let accent = Color(red: 0.0, green: 0.71, blue: 1.0)
+    static let accent2 = Color(red: 0.24, green: 0.42, blue: 0.96)
+    static let gradient = LinearGradient(colors: [Color(red: 0.24, green: 0.42, blue: 0.96), Color(red: 0.0, green: 0.83, blue: 0.96)],
+                                         startPoint: .bottomLeading, endPoint: .topTrailing)
+    static let snap = Color(red: 1.0, green: 0.84, blue: 0.04)
     static let bg = Color(white: 0.04)
     static let panel = Color(white: 0.085)
     static let panelHigh = Color(white: 0.14)
     static let line = Color(white: 0.2)
     static let clip = Color(white: 0.2)
-    static let layer = Color(red: 0.95, green: 0.62, blue: 0.2)
+    static let layer = Color(red: 0.98, green: 0.6, blue: 0.25)
     static let text = Color(red: 0.6, green: 0.45, blue: 1.0)
     static let caption = Color(red: 0.95, green: 0.8, blue: 0.25)
     static let audio = Color(red: 0.2, green: 0.7, blue: 0.95)

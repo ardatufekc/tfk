@@ -303,15 +303,23 @@ struct BlendSheet: View {
 
 struct ChromaSheet: View {
     @ObservedObject var vm: EditorViewModel
+    let startEyedropper: () -> Void
 
     var body: some View {
-        let key = vm.binding({ p in vm.selectedLayerIndex.map { p.layers[$0].chroma } ?? ChromaKey() },
-                             { p, v in if let i = vm.selectedLayerIndex { p.layers[i].chroma = v } })
+        let key = vm.visual(\.chroma, \.chroma, ChromaKey())
         VStack(spacing: 12) {
             SheetHeader(title: "Yeşil ekran")
             VStack(spacing: 12) {
                 Toggle("Arka planı sil", isOn: Binding(get: { key.wrappedValue.enabled },
                                                         set: { key.wrappedValue.enabled = $0; vm.endLive() }))
+                Button(action: startEyedropper) {
+                    Label("Damlalık: önizlemede renge dokun", systemImage: "eyedropper")
+                        .font(.system(size: 14, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                        .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
                 HStack(spacing: 10) {
                     preset("Yeşil", hue: 120, color: .green, key: key)
                     preset("Mavi", hue: 225, color: .blue, key: key)
@@ -410,30 +418,8 @@ struct TransitionSheet: View {
     var body: some View {
         let tr = vm.binding({ p in index.map { p.clips[$0].transition } ?? Transition() },
                             { p, v in if let i = index, i < p.clips.count { p.clips[i].transition = v } })
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             SheetHeader(title: "Geçiş")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(TransitionKind.allCases) { k in
-                        Button {
-                            tr.wrappedValue.kind = k
-                            vm.endLive()
-                        } label: {
-                            VStack(spacing: 6) {
-                                Image(systemName: k.icon)
-                                    .font(.system(size: 20))
-                                    .frame(width: 54, height: 54)
-                                    .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
-                                    .overlay(RoundedRectangle(cornerRadius: 10)
-                                        .stroke(tr.wrappedValue.kind == k ? Theme.accent : .clear, lineWidth: 3))
-                                Text(k.title).font(.system(size: 11, weight: .medium))
-                            }
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 18)
-            }
             if tr.wrappedValue.kind != .none {
                 SliderRow(title: "Süre", value: tr.duration, range: 0.1...2, format: secs, onEnd: { vm.endLive() })
                     .padding(.horizontal, 18)
@@ -444,7 +430,79 @@ struct TransitionSheet: View {
                 vm.flash("Tüm geçişlere uygulandı")
             }
             .font(.system(size: 13, weight: .semibold))
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 70), spacing: 10)], spacing: 12) {
+                    ForEach(TransitionKind.allCases) { k in
+                        Button {
+                            tr.wrappedValue.kind = k
+                            vm.endLive()
+                        } label: {
+                            VStack(spacing: 6) {
+                                Image(systemName: k.icon)
+                                    .font(.system(size: 20))
+                                    .frame(width: 58, height: 58)
+                                    .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 12))
+                                    .overlay(RoundedRectangle(cornerRadius: 12)
+                                        .stroke(tr.wrappedValue.kind == k ? Theme.accent : .clear, lineWidth: 3))
+                                Text(k.title).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 20)
+            }
+        }
+    }
+}
+
+// MARK: - Kapak
+
+struct CoverSheet: View {
+    @ObservedObject var vm: EditorViewModel
+
+    var body: some View {
+        let time = Binding<Double>(get: { vm.project.coverTime ?? vm.currentTime },
+                                   set: { v in vm.live { $0.coverTime = v }; vm.scrub(to: v) })
+        VStack(spacing: 14) {
+            SheetHeader(title: "Kapak")
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Kaydırarak kapak karesini seç")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Slider(value: time, in: 0...max(0.1, vm.project.duration),
+                       onEditingChanged: { editing in if !editing { vm.endLive() } })
+                TextField("Kapak yazısı (isteğe bağlı)", text: vm.binding({ $0.coverTitle }, { $0.coverTitle = $1 }))
+                    .font(.system(size: 16, weight: .semibold))
+                    .padding(10)
+                    .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
+                    .onSubmit { vm.endLive() }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(TextPresets.all) { preset in
+                            Button(preset.title) {
+                                var st = preset.style
+                                st.size = max(0.06, st.size * 1.3)
+                                vm.edit { $0.coverStyle = st }
+                            }
+                            .buttonStyle(.bordered)
+                            .font(.system(size: 12, weight: .semibold))
+                        }
+                    }
+                }
+                Toggle("Videonun başına kapak olarak ekle", isOn: Binding(get: { vm.project.coverInVideo },
+                                                                          set: { v in vm.edit { $0.coverInVideo = v } }))
+                    .font(.system(size: 14, weight: .medium))
+            }
+            .padding(.horizontal, 18)
             Spacer(minLength: 0)
+        }
+        .onAppear {
+            vm.pause()
+            if let t = vm.project.coverTime { vm.seek(t) } else {
+                let t = vm.currentTime
+                vm.edit { $0.coverTime = t }
+            }
         }
     }
 }
@@ -489,7 +547,7 @@ struct VoiceoverSheet: View {
             .buttonStyle(.plain)
 
             if denied {
-                Text("Mikrofon izni yok. Ayarlar > TFK bölümünden izin verebilirsin.")
+                Text("Mikrofon izni yok. Ayarlar > ArdCut bölümünden izin verebilirsin.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else {

@@ -4,7 +4,7 @@ import Metal
 import UIKit
 
 /// Her kareyi GPU'da çizen özel kompozitör
-final class TFKCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
+final class ArdCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
     #if compiler(>=6.0)
     let sourcePixelBufferAttributes: [String: any Sendable]? = [
         kCVPixelBufferPixelFormatTypeKey as String: [kCVPixelFormatType_32BGRA],
@@ -42,9 +42,9 @@ final class TFKCompositor: NSObject, AVVideoCompositing, @unchecked Sendable {
     func startRequest(_ request: AVAsynchronousVideoCompositionRequest) {
         queue.async { [self] in
             autoreleasepool {
-                guard let instruction = request.videoCompositionInstruction as? TFKInstruction,
+                guard let instruction = request.videoCompositionInstruction as? ArdInstruction,
                       let output = request.renderContext.newPixelBuffer() else {
-                    request.finish(with: NSError(domain: "TFK", code: 1))
+                    request.finish(with: NSError(domain: "ArdCut", code: 1))
                     return
                 }
                 let size = request.renderContext.size
@@ -77,7 +77,8 @@ enum FrameRenderer {
         func mainImage(_ seg: MainSegment) -> CIImage? {
             guard let raw = frame(kind: seg.clip.kind, fileName: seg.clip.fileName, trackID: seg.trackID,
                                   orientation: seg.orientation, source: source) else { return nil }
-            var img = ImageFX.adjust(raw, seg.clip.adjust)
+            var img = ImageFX.chroma(raw, seg.clip.chroma)
+            img = ImageFX.adjust(img, seg.clip.adjust)
             img = ImageFX.filter(img, seg.clip.filter, intensity: seg.clip.filterIntensity)
             return img
         }
@@ -185,6 +186,30 @@ enum FrameRenderer {
             guard let img else { return }
             out = ImageFX.opacity(img, alpha).composited(over: out)
         }
+        func rotated(_ img: CIImage?, _ degrees: Double, _ s: CGFloat) -> CIImage? {
+            guard let img else { return nil }
+            let m = CGAffineTransform(translationX: -size.width / 2, y: -size.height / 2)
+                .concatenating(CGAffineTransform(rotationAngle: CGFloat(-degrees * .pi / 180)))
+                .concatenating(CGAffineTransform(scaleX: s, y: s))
+                .concatenating(CGAffineTransform(translationX: size.width / 2, y: size.height / 2))
+            return img.transformed(by: m)
+        }
+        // Kenarlarına kadar dolu tam kareler (yerleşik CI geçişleri için)
+        let fullA = (a ?? CIImage(color: .black)).composited(over: base).cropped(to: canvas)
+        let fullB = (b ?? CIImage(color: .black)).composited(over: base).cropped(to: canvas)
+        let k = size.height / 1080
+        let bell = sin(Double.pi * p)
+        let center = CIVector(x: size.width / 2, y: size.height / 2)
+        let extent = CIVector(cgRect: canvas)
+        func mix(_ x: CIImage, _ y: CIImage, _ t: Double) -> CIImage {
+            ImageFX.opacity(y, t).composited(over: x).cropped(to: canvas)
+        }
+        func builtin(_ name: String, _ params: [String: Any]) {
+            var all = params
+            all[kCIInputTargetImageKey] = fullB
+            all[kCIInputTimeKey] = p
+            out = fullA.applyingFilter(name, parameters: all).cropped(to: canvas)
+        }
 
         switch kind {
         case .none:
@@ -217,6 +242,125 @@ enum FrameRenderer {
             if let b {
                 put(b.cropped(to: CGRect(x: 0, y: 0, width: size.width * CGFloat(e), height: size.height)))
             }
+        case .wipeRight:
+            put(a)
+            put(b?.cropped(to: CGRect(x: size.width * CGFloat(1 - e), y: 0, width: size.width * CGFloat(e), height: size.height)))
+        case .wipeUp:
+            put(a)
+            put(b?.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: size.height * CGFloat(e))))
+        case .wipeDown:
+            put(a)
+            put(b?.cropped(to: CGRect(x: 0, y: size.height * CGFloat(1 - e), width: size.width, height: size.height * CGFloat(e))))
+        case .slideDown:
+            put(shifted(a, dx: 0, dy: -CGFloat(e) * size.height))
+            put(shifted(b, dx: 0, dy: CGFloat(1 - e) * size.height))
+        case .coverLeft:
+            put(a)
+            put(shifted(b, dx: CGFloat(1 - e) * size.width, dy: 0))
+        case .coverRight:
+            put(a)
+            put(shifted(b, dx: -CGFloat(1 - e) * size.width, dy: 0))
+        case .coverUp:
+            put(a)
+            put(shifted(b, dx: 0, dy: -CGFloat(1 - e) * size.height))
+        case .coverDown:
+            put(a)
+            put(shifted(b, dx: 0, dy: CGFloat(1 - e) * size.height))
+        case .revealLeft:
+            put(b)
+            put(shifted(a, dx: -CGFloat(e) * size.width, dy: 0))
+        case .revealUp:
+            put(b)
+            put(shifted(a, dx: 0, dy: CGFloat(e) * size.height))
+        case .blur:
+            out = ImageFX.blur(mix(fullA, fullB, e), radius: bell * 28 * k)
+        case .dissolve:
+            let noise = CIFilter(name: "CIRandomGenerator")?.outputImage?
+                .transformed(by: CGAffineTransform(scaleX: 6 * k, y: 6 * k))
+                .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0])
+                .cropped(to: canvas) ?? fullA
+            builtin("CIDisintegrateWithMaskTransition", ["inputMaskImage": noise, "inputShadowRadius": 0, "inputShadowDensity": 0])
+        case .zoomBlur:
+            out = mix(fullA, fullB, e).clampedToExtent()
+                .applyingFilter("CIZoomBlur", parameters: [kCIInputCenterKey: center, "inputAmount": bell * 45 * k])
+                .cropped(to: canvas)
+        case .spin:
+            if p < 0.5 {
+                put(rotated(a, e * 180, CGFloat(1 - 0.5 * e)), alpha: 1 - e * 0.5)
+            } else {
+                put(rotated(b, -(1 - e) * 180, CGFloat(0.5 + 0.5 * e)), alpha: 0.5 + e * 0.5)
+            }
+        case .swirl:
+            let src = p < 0.5 ? fullA : fullB
+            out = src.clampedToExtent().applyingFilter("CITwirlDistortion", parameters: [
+                kCIInputCenterKey: center,
+                kCIInputRadiusKey: max(size.width, size.height) * 0.7,
+                kCIInputAngleKey: bell * 7
+            ]).cropped(to: canvas)
+        case .circleOpen, .circleClose:
+            let r = hypot(size.width, size.height) / 2
+            let open = kind == .circleOpen
+            let rad = r * CGFloat(open ? e : 1 - e)
+            let mask = CIFilter(name: "CIRadialGradient", parameters: [
+                kCIInputCenterKey: center,
+                "inputRadius0": max(0, rad),
+                "inputRadius1": rad + 3 * k,
+                "inputColor0": CIColor.white,
+                "inputColor1": CIColor.black
+            ])?.outputImage?.cropped(to: canvas)
+            if let mask {
+                out = (open ? fullB : fullA).applyingFilter("CIBlendWithMask", parameters: [
+                    kCIInputBackgroundImageKey: open ? fullA : fullB,
+                    kCIInputMaskImageKey: mask
+                ]).cropped(to: canvas)
+            }
+        case .curtain:
+            put(b)
+            let half = size.width / 2
+            put(shifted(fullA.cropped(to: CGRect(x: 0, y: 0, width: half, height: size.height)), dx: -CGFloat(e) * half, dy: 0))
+            put(shifted(fullA.cropped(to: CGRect(x: half, y: 0, width: half, height: size.height)), dx: CGFloat(e) * half, dy: 0))
+        case .bars:
+            builtin("CIBarsSwipeTransition", [kCIInputAngleKey: Double.pi, kCIInputWidthKey: 40 * k, "inputBarOffset": 12])
+        case .flash:
+            out = mix(fullA, fullB, p < 0.5 ? 0 : 1)
+            put(CIImage(color: .white).cropped(to: canvas), alpha: pow(bell, 1.5))
+        case .glitch:
+            let src = p < 0.5 ? fullA : fullB
+            let amt = bell * 0.035 * Double(size.width)
+            func channel(_ r: CGFloat, _ g: CGFloat, _ bl: CGFloat) -> CIImage {
+                src.applyingFilter("CIColorMatrix", parameters: [
+                    "inputRVector": CIVector(x: r, y: 0, z: 0, w: 0),
+                    "inputGVector": CIVector(x: 0, y: g, z: 0, w: 0),
+                    "inputBVector": CIVector(x: 0, y: 0, z: bl, w: 0)])
+            }
+            let jitter = CGFloat(sin(p * 90)) * CGFloat(amt) * 0.4
+            let red = channel(1, 0, 0).transformed(by: CGAffineTransform(translationX: CGFloat(amt) + jitter, y: 0))
+            let green = channel(0, 1, 0)
+            let blue = channel(0, 0, 1).transformed(by: CGAffineTransform(translationX: -CGFloat(amt), y: jitter))
+            out = red.applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: green])
+                .applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: blue])
+                .cropped(to: canvas)
+        case .pixelate:
+            let src = mix(fullA, fullB, p < 0.5 ? 0 : 1)
+            out = src.clampedToExtent().applyingFilter("CIPixellate", parameters: [
+                kCIInputCenterKey: center, kCIInputScaleKey: max(1, bell * 60 * k)]).cropped(to: canvas)
+        case .shake:
+            let amp = CGFloat(bell) * size.width * 0.04
+            let dx = CGFloat(sin(p * 50)) * amp, dy = CGFloat(cos(p * 37)) * amp * 0.6
+            out = mix(fullA, fullB, e).clampedToExtent()
+                .transformed(by: CGAffineTransform(translationX: dx, y: dy)).cropped(to: canvas)
+        case .ripple:
+            let shading = CIImage(color: CIColor(red: 1, green: 1, blue: 1, alpha: 0.15)).cropped(to: canvas)
+            builtin("CIRippleTransition", [kCIInputCenterKey: center, kCIInputExtentKey: extent,
+                                           "inputShadingImage": shading, kCIInputWidthKey: 120 * k, kCIInputScaleKey: 40])
+        case .pageCurl:
+            let shading = CIImage(color: CIColor(red: 1, green: 1, blue: 1, alpha: 0.25)).cropped(to: canvas)
+            builtin("CIPageCurlTransition", ["inputBacksideImage": fullA, "inputShadingImage": shading,
+                                             kCIInputExtentKey: extent, kCIInputAngleKey: Double.pi * 0.85,
+                                             kCIInputRadiusKey: 120 * k])
+        case .copyMachine:
+            builtin("CICopyMachineTransition", [kCIInputExtentKey: extent, kCIInputColorKey: CIColor(red: 0.6, green: 1, blue: 1),
+                                                kCIInputAngleKey: 0, kCIInputWidthKey: 200 * k, "inputOpacity": 1.3])
         }
         return out.cropped(to: canvas)
     }
@@ -238,7 +382,28 @@ enum FrameRenderer {
             if tp < 1 { visible = Int(Double(count) * tp) }
         }
 
-        guard let img = TextRenderer.ciImage(for: item, canvas: size, visibleCount: visible) else { return nil }
+        var highlight: NSRange? = nil
+        var shownItem = item
+        if item.isCaption, item.captionMode != .plain, let idx = CaptionTiming.currentIndex(item, local: local) {
+            let ranges = CaptionTiming.ranges(item)
+            if idx < ranges.count {
+                switch item.captionMode {
+                case .plain: break
+                case .highlight:
+                    highlight = ranges[idx]
+                case .reveal:
+                    let ns = TextRenderer.displayText(item) as NSString
+                    let endIdx = min(ns.length, ranges[idx].location + ranges[idx].length)
+                    visible = ns.substring(to: endIdx).count
+                    highlight = ranges[idx]
+                case .single:
+                    let ws = CaptionTiming.words(item)
+                    shownItem.text = ws[idx].text
+                }
+            }
+        }
+
+        guard let img = TextRenderer.ciImage(for: shownItem, canvas: size, visibleCount: visible, highlight: highlight) else { return nil }
         var tr = KeyframeMath.transform(item.transformKeys, base: item.transform, at: local)
 
         func apply(_ anim: TextAnimation, _ p: Double) {

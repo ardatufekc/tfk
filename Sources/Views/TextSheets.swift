@@ -12,6 +12,8 @@ struct TextEditSheet: View {
     }
 
     @State private var tab: Tab = .style
+    @State private var fontCategory: FontCategory = .modern
+    @State private var favTick = 0
     @FocusState private var focused: Bool
 
     private var index: Int? { vm.selectedTextIndex }
@@ -129,28 +131,61 @@ struct TextEditSheet: View {
                     .font(.system(size: 14, weight: .semibold))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 10)
-                    .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
+                    .background(Theme.gradient, in: RoundedRectangle(cornerRadius: 10))
+                    .foregroundStyle(.white)
             }
             .buttonStyle(.plain)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(FontCategory.allCases) { c in
+                        Button(c.rawValue) { fontCategory = c }
+                            .font(.system(size: 13, weight: .semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .background(fontCategory == c ? Theme.accent : Theme.panelHigh, in: Capsule())
+                            .foregroundStyle(.white)
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+            let list = FontLibrary.fonts(in: fontCategory)
+            let favs = FontLibrary.favorites
+            if list.isEmpty {
+                Text(fontCategory == .favorites ? "Bir fonta basılı tutup favorilere ekleyebilirsin." : "Henüz font yüklemedin.")
+                    .font(.footnote).foregroundStyle(.secondary).padding(.vertical, 20)
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 104), spacing: 8)], spacing: 8) {
-                ForEach(FontLibrary.all) { f in
+                ForEach(list) { f in
                     Button {
                         style.wrappedValue.fontName = f.name
                         vm.endLive()
                     } label: {
                         Text(f.title)
-                            .font(Font(FontLibrary.font(TextStyle(fontName: f.name, bold: style.wrappedValue.bold), size: 15) as CTFont))
+                            .font(Font(FontLibrary.font(TextStyle(fontName: f.name, bold: style.wrappedValue.bold), size: 16) as CTFont))
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 42)
+                            .frame(height: 46)
                             .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 8))
                             .overlay(RoundedRectangle(cornerRadius: 8)
                                 .stroke(style.wrappedValue.fontName == f.name ? Theme.accent : .clear, lineWidth: 2))
+                            .overlay(alignment: .topTrailing) {
+                                if favs.contains(f.name) {
+                                    Image(systemName: "star.fill").font(.system(size: 8)).foregroundStyle(Theme.snap).padding(4)
+                                }
+                            }
                     }
                     .buttonStyle(.plain)
+                    .contextMenu {
+                        Button {
+                            FontLibrary.toggleFavorite(f.name)
+                            favTick += 1
+                        } label: {
+                            Label(favs.contains(f.name) ? "Favorilerden çıkar" : "Favorilere ekle", systemImage: "star")
+                        }
+                    }
                 }
             }
+            .id(favTick)
         }
         .padding(18)
     }
@@ -188,6 +223,21 @@ struct TextEditSheet: View {
 
     @ViewBuilder private func animTab(_ item: Binding<TextItem>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
+            if item.wrappedValue.isCaption {
+                label("Altyazı görünümü")
+                Picker("", selection: Binding(get: { item.wrappedValue.captionMode },
+                                              set: { item.wrappedValue.captionMode = $0; vm.endLive() })) {
+                    ForEach(CaptionMode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                if item.wrappedValue.captionMode == .highlight || item.wrappedValue.captionMode == .reveal {
+                    label("Vurgu rengi")
+                    ColorSwatches(hex: Binding(get: { item.wrappedValue.style.highlightHex },
+                                               set: { item.wrappedValue.style.highlightHex = $0; vm.endLive() }))
+                        .padding(.horizontal, -18)
+                }
+                Divider().padding(.vertical, 4)
+            }
             label("Giriş")
             animRow(selection: Binding(get: { item.wrappedValue.animIn }, set: { item.wrappedValue.animIn = $0; vm.endLive() }),
                     options: TextAnimation.allCases)
@@ -347,7 +397,7 @@ struct AutoCaptionSheet: View {
                 if let message {
                     Text(message).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 }
-                Text("Mevcut altyazılar yenileriyle değiştirilir. Ses mümkünse cihazda işlenir; desteklenmeyen cihazlarda Apple'ın konuşma tanıma servisine gider.")
+                Text(AutoCaptioner.usesNewEngine ? "Apple'ın yeni konuşma motoru telefonda çalışır; ilk kullanımda dil paketi bir kez indirilir. Mevcut altyazılar yenileriyle değiştirilir." : "Mevcut altyazılar yenileriyle değiştirilir.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -360,7 +410,7 @@ struct AutoCaptionSheet: View {
 
     private func run() async {
         guard await AutoCaptioner.authorize() else {
-            message = "Konuşma tanıma izni yok. Ayarlar > TFK bölümünden izin verebilirsin."
+            message = "Konuşma tanıma izni yok. Ayarlar > ArdCut bölümünden izin verebilirsin."
             return
         }
         vm.pause()

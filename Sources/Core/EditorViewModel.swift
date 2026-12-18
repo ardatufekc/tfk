@@ -29,8 +29,16 @@ final class EditorViewModel: ObservableObject {
     @Published var toast: String?
     @Published private(set) var undoCount = 0
     @Published private(set) var redoCount = 0
+    @Published var snapEnabled = true
+    @Published var snapIndicator: Double?
+    @Published var eyedropperActive = false
+    @Published var coverEditing = false
 
     let player = AVPlayer()
+    let projectID: UUID
+    private var lastSnapPoint: Double?
+    private var coverTask: Task<Void, Never>?
+    private let haptic = UIImpactFeedbackGenerator(style: .light)
 
     private var undoStack: [EditorProject] = []
     private var redoStack: [EditorProject] = []
@@ -46,12 +54,11 @@ final class EditorViewModel: ObservableObject {
     private var seekInFlight = false
     private var pendingSeek: Double?
 
-    private var saveURL: URL { MediaStore.documents.appendingPathComponent("project.json") }
-
-    init() {
+    init(projectID: UUID) {
+        self.projectID = projectID
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try? AVAudioSession.sharedInstance().setActive(true)
-        FontLibrary.registerSaved()
+        FontLibrary.setup()
         load()
 
         player.automaticallyWaitsToMinimizeStalling = false
@@ -142,6 +149,8 @@ final class EditorViewModel: ObservableObject {
 
     func endLive() {
         dragOrigin = nil
+        snapIndicator = nil
+        lastSnapPoint = nil
         guard let base = liveBase else { return }
         liveBase = nil
         if base != project {
@@ -271,28 +280,85 @@ final class EditorViewModel: ObservableObject {
     // MARK: - Kayıt
 
     private func save() {
-        guard let data = try? JSONEncoder().encode(project) else { return }
-        try? data.write(to: saveURL, options: .atomic)
+        ProjectStore.save(projectID, project)
+        scheduleCoverUpdate()
     }
 
     private func load() {
-        guard let data = try? Data(contentsOf: saveURL),
-              var p = try? JSONDecoder().decode(EditorProject.self, from: data) else { return }
+        guard var p = ProjectStore.load(projectID) else { return }
         p.clips.removeAll { !MediaStore.exists($0.fileName) }
         p.layers.removeAll { !MediaStore.exists($0.fileName) }
         p.audios.removeAll { !MediaStore.exists($0.fileName) }
         project = p
     }
 
-    func newProject() {
+    /// Editörden çıkarken oynatıcıyı durdurur ve son hâli kaydeder
+    func close() {
+        endLive()
         pause()
-        edit { p in
-            var fresh = EditorProject()
-            fresh.export = p.export
-            p = fresh
+        buildTask?.cancel()
+        if let o = timeObserver { player.removeTimeObserver(o) }
+        timeObserver = nil
+        if let e = endObserver { NotificationCenter.default.removeObserver(e) }
+        endObserver = nil
+        player.replaceCurrentItem(with: nil)
+        coverTask?.cancel()
+        // Hiçbir şey eklenmemiş boş projeyi listede bırakma
+        if project.clips.isEmpty && project.texts.isEmpty && project.layers.isEmpty && project.audios.isEmpty {
+            ProjectStore.delete(projectID)
+            return
         }
-        selection = .none
-        seek(0)
+        ProjectStore.save(projectID, project)
+        let p = project, id = projectID
+        Task { await Self.renderCover(project: p, id: id) }
+    }
+
+    // MARK: - Kapak
+
+    private func scheduleCoverUpdate() {
+        coverTask?.cancel()
+        let p = project, id = projectID
+        coverTask = Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            if Task.isCancelled { return }
+            await Self.renderCover(project: p, id: id)
+        }
+    }
+
+    /// Projelerim ekranındaki küçük kapak resmini üretir
+    static func renderCover(project p: EditorProject, id: UUID) async {
+        guard !p.clips.isEmpty else { return }
+        if let img = await coverImage(project: p, maxSide: 480) {
+            ProjectStore.saveCover(id, img)
+        }
+    }
+
+    /// Kapak karesini (efektler ve kapak yazısıyla) üretir
+    static func coverImage(project p: EditorProject, maxSide: CGFloat?, renderSize: CGSize? = nil) async -> UIImage? {
+        let size = renderSize ?? p.renderSize(.p1080)
+        guard let built = try? await CompositionBuilder.build(p, renderSize: size, fps: 30) else { return nil }
+        let gen = AVAssetImageGenerator(asset: built.composition)
+        gen.videoComposition = built.videoComposition
+        gen.requestedTimeToleranceBefore = .zero
+        gen.requestedTimeToleranceAfter = .zero
+        if let m = maxSide { gen.maximumSize = CGSize(width: m, height: m) }
+        let t = clamp(p.coverTime ?? 0.05, 0.02, max(0.02, p.duration - 0.05))
+        guard let cg = try? await gen.image(at: CompositionBuilder.time(t)).image else { return nil }
+        var img = UIImage(cgImage: cg)
+        let title = p.coverTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !title.isEmpty {
+            let canvas = CGSize(width: cg.width, height: cg.height)
+            let item = TextItem(text: title, start: 0, end: 1, style: p.coverStyle, transform: Transform2D())
+            let textImg = TextRenderer.image(for: item, canvas: canvas)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            img = UIGraphicsImageRenderer(size: canvas, format: format).image { _ in
+                img.draw(in: CGRect(origin: .zero, size: canvas))
+                textImg.draw(in: CGRect(x: (canvas.width - textImg.size.width) / 2, y: (canvas.height - textImg.size.height) / 2,
+                                        width: textImg.size.width, height: textImg.size.height))
+            }
+        }
+        return img
     }
 
     // MARK: - Seçili öğeler
@@ -542,8 +608,74 @@ final class EditorViewModel: ObservableObject {
         if isPlaying { pause() }
     }
 
-    func drag(_ target: Selection, edge: DragEdge, delta d: Double) {
+    // MARK: - Manyetik yapışma
+
+    private func snapPoints(for target: Selection, in o: EditorProject) -> [Double] {
+        var pts: [Double] = [0, currentTime, o.duration]
+        let starts = o.clipStarts
+        for (i, c) in o.clips.enumerated() {
+            if case .clip(let id) = target, id == c.id {
+                pts.append(starts[i])
+                break
+            }
+            pts.append(starts[i])
+            pts.append(starts[i] + c.duration)
+        }
+        for l in o.layers where target != .layer(l.id) { pts += [l.start, l.end] }
+        for x in o.texts where target != .text(x.id) { pts += [x.start, x.end] }
+        for a in o.audios where target != .audio(a.id) { pts += [a.start, a.end] }
+        return pts
+    }
+
+    private func edges(for target: Selection, edge: DragEdge, in o: EditorProject) -> [Double] {
+        switch target {
+        case .clip(let id):
+            guard edge == .right, let i = o.clips.firstIndex(where: { $0.id == id }) else { return [] }
+            return [o.clipStart(i) + o.clips[i].duration]
+        case .layer(let id):
+            guard let l = o.layers.first(where: { $0.id == id }) else { return [] }
+            return edge == .left ? [l.start] : edge == .right ? [l.end] : [l.start, l.end]
+        case .text(let id):
+            guard let x = o.texts.first(where: { $0.id == id }) else { return [] }
+            return edge == .left ? [x.start] : edge == .right ? [x.end] : [x.start, x.end]
+        case .audio(let id):
+            guard let a = o.audios.first(where: { $0.id == id }) else { return [] }
+            return edge == .left ? [a.start] : edge == .right ? [a.end] : [a.start, a.end]
+        default:
+            return []
+        }
+    }
+
+    private func snapped(_ d: Double, target: Selection, edge: DragEdge, origin o: EditorProject) -> Double {
+        guard snapEnabled else { return d }
+        let es = edges(for: target, edge: edge, in: o)
+        guard !es.isEmpty else { return d }
+        let threshold = 12 / pps
+        var best: (dist: Double, adj: Double, point: Double)?
+        for e in es {
+            for p in snapPoints(for: target, in: o) {
+                let dist = abs(e + d - p)
+                if dist < threshold, dist < (best?.dist ?? .infinity) {
+                    best = (dist, p - (e + d), p)
+                }
+            }
+        }
+        if let b = best {
+            if lastSnapPoint != b.point {
+                haptic.impactOccurred()
+                lastSnapPoint = b.point
+            }
+            snapIndicator = b.point
+            return d + b.adj
+        }
+        lastSnapPoint = nil
+        snapIndicator = nil
+        return d
+    }
+
+    func drag(_ target: Selection, edge: DragEdge, delta rawDelta: Double) {
         guard let o = dragOrigin else { return }
+        let d = snapped(rawDelta, target: target, edge: edge, origin: o)
         var p = o
         switch target {
         case .clip(let id):
@@ -905,11 +1037,11 @@ final class EditorViewModel: ObservableObject {
             case .clip(let id):
                 guard let i = clipIndex(id) else { return nil }
                 let c = project.clips[i]
-                return try await AudioTools.exportM4A(fileName: c.fileName, from: c.start, to: c.end, title: "TFK-ses")
+                return try await AudioTools.exportM4A(fileName: c.fileName, from: c.start, to: c.end, title: "ArdCut-ses")
             case .layer(let id):
                 guard let i = layerIndex(id) else { return nil }
                 let l = project.layers[i]
-                return try await AudioTools.exportM4A(fileName: l.fileName, from: l.inPoint, to: l.outPoint, title: "TFK-ses")
+                return try await AudioTools.exportM4A(fileName: l.fileName, from: l.inPoint, to: l.outPoint, title: "ArdCut-ses")
             default:
                 return nil
             }
@@ -1005,6 +1137,7 @@ final class EditorViewModel: ObservableObject {
                 p.texts[k].transform = src.transform
                 p.texts[k].animIn = src.animIn
                 p.texts[k].animOut = src.animOut
+                p.texts[k].captionMode = src.captionMode
             }
         }
         flash("Tüm altyazılara uygulandı")
@@ -1031,6 +1164,83 @@ final class EditorViewModel: ObservableObject {
             errorMessage = "Font yüklenemedi: \(error.localizedDescription)"
             return nil
         }
+    }
+
+    // MARK: - Yeşil ekran damlalığı
+
+    /// Önizlemede dokunulan noktadaki rengi seçili klibin/katmanın yeşil ekran rengi yapar
+    func pickChromaColor(at p: CGPoint, canvas: CGSize) async {
+        eyedropperActive = false
+        let t = currentTime
+        var fileName = "", kind = MediaKind.video, srcTime = 0.0
+        var tr = Transform2D(), fill = false, pw = 1.0, ph = 1.0
+        switch selection {
+        case .clip(let id):
+            guard let i = clipIndex(id) else { return }
+            let c = project.clips[i]
+            let local = t - project.clipStart(i)
+            fileName = c.fileName; kind = c.kind; srcTime = c.start + local * c.speed
+            tr = KeyframeMath.transform(c.transformKeys, base: c.transform, at: local)
+            fill = c.fit == .fill; pw = c.pixelWidth; ph = c.pixelHeight
+        case .layer(let id):
+            guard let i = layerIndex(id) else { return }
+            let l = project.layers[i]
+            let local = t - l.start
+            fileName = l.fileName; kind = l.kind; srcTime = l.inPoint + local
+            tr = KeyframeMath.transform(l.transformKeys, base: l.transform, at: local)
+            pw = l.pixelWidth; ph = l.pixelHeight
+        default:
+            return
+        }
+
+        let cg: CGImage?
+        if kind == .image {
+            cg = UIImage(contentsOfFile: MediaStore.url(for: fileName).path)?.normalized().cgImage
+        } else {
+            let gen = AVAssetImageGenerator(asset: AVURLAsset(url: MediaStore.url(for: fileName)))
+            gen.appliesPreferredTrackTransform = true
+            gen.requestedTimeToleranceBefore = .zero
+            gen.requestedTimeToleranceAfter = .zero
+            cg = try? await gen.image(at: CompositionBuilder.time(max(0, srcTime))).image
+        }
+        guard let image = cg else { return }
+        let iw = Double(image.width), ih = Double(image.height)
+        let W = Double(canvas.width), H = Double(canvas.height)
+        _ = pw; _ = ph
+        let base = fill ? max(W / iw, H / ih) : min(W / iw, H / ih)
+        let s = base * tr.scale
+        let cx = W / 2 + tr.x * W, cy = H / 2 + tr.y * H
+        var vx = Double(p.x) - cx, vy = Double(p.y) - cy
+        let a = -tr.rotation * .pi / 180
+        (vx, vy) = (vx * cos(a) - vy * sin(a), vx * sin(a) + vy * cos(a))
+        let ux = iw / 2 + vx / s, uy = ih / 2 + vy / s
+        guard ux >= 0, uy >= 0, ux < iw, uy < ih else {
+            flash("Görüntünün dışına dokundun")
+            return
+        }
+        guard let color = Self.sample(image, x: Int(ux), y: Int(uy)) else { return }
+        var hue: CGFloat = 0, sat: CGFloat = 0, bri: CGFloat = 0, alpha: CGFloat = 0
+        color.getHue(&hue, saturation: &sat, brightness: &bri, alpha: &alpha)
+        let deg = Double(hue) * 360
+        edit { p in
+            switch selection {
+            case .clip(let id):
+                if let i = p.clips.firstIndex(where: { $0.id == id }) { p.clips[i].chroma.enabled = true; p.clips[i].chroma.hue = deg }
+            case .layer(let id):
+                if let i = p.layers.firstIndex(where: { $0.id == id }) { p.layers[i].chroma.enabled = true; p.layers[i].chroma.hue = deg }
+            default: break
+            }
+        }
+        flash("Renk seçildi")
+    }
+
+    private static func sample(_ image: CGImage, x: Int, y: Int) -> UIColor? {
+        var px = [UInt8](repeating: 0, count: 4)
+        guard let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                  space: CGColorSpaceCreateDeviceRGB(),
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ctx.draw(image, in: CGRect(x: -x, y: -(image.height - 1 - y), width: image.width, height: image.height))
+        return UIColor(red: CGFloat(px[0]) / 255, green: CGFloat(px[1]) / 255, blue: CGFloat(px[2]) / 255, alpha: 1)
     }
 
     // MARK: - Yardımcı bağlamalar

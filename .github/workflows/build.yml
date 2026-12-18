@@ -21,6 +21,9 @@ jobs:
 
       - name: Xcode sürümü
         run: |
+          ls -d /Applications/Xcode*.app || true
+          NEWEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEWEST" ]; then sudo xcode-select -s "$NEWEST"; fi
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
@@ -31,8 +34,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project TFK.xcodeproj \
-            -scheme TFK \
+            -project ArdCut.xcodeproj \
+            -scheme ArdCut \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -57,18 +60,18 @@ jobs:
       - name: IPA paketle
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/TFK.app Payload/
-          zip -qry TFK.ipa Payload
-          ls -lh TFK.ipa
+          cp -R build/Build/Products/Release-iphoneos/ArdCut.app Payload/
+          zip -qry ArdCut.ipa Payload
+          ls -lh ArdCut.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: TFK-ipa
-          path: TFK.ipa
+          name: ArdCut-ipa
+          path: ArdCut.ipa
 
       - name: Release olarak yayınla
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest TFK.ipa --title "TFK son sürüm" --notes "Otomatik derleme: ${GITHUB_SHA::7}" --latest
+          gh release create latest ArdCut.ipa --title "ArdCut son sürüm" --notes "Otomatik derleme: ${GITHUB_SHA::7}" --latest

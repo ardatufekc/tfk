@@ -20,31 +20,32 @@ enum TextRenderer {
         return item.style.uppercase ? t.uppercased(with: Locale(identifier: "tr_TR")) : t
     }
 
-    private static func key(_ item: TextItem, canvas: CGSize, visible: Int?) -> String {
+    private static func key(_ item: TextItem, canvas: CGSize, visible: Int?, highlight: NSRange? = nil) -> String {
         let s = item.style
         return [displayText(item), s.fontName, "\(s.bold)\(s.italic)", "\(s.size)", s.colorHex, "\(s.opacity)", s.strokeHex,
                 "\(s.strokeWidth)", "\(s.shadow)", s.bgHex, "\(s.bgOpacity)", s.align.rawValue, "\(s.letterSpacing)",
-                "\(s.lineSpacing)", "\(Int(canvas.width))x\(Int(canvas.height))", "\(visible ?? -1)"].joined(separator: "|")
+                "\(s.lineSpacing)", "\(Int(canvas.width))x\(Int(canvas.height))", "\(visible ?? -1)",
+                s.highlightHex, highlight.map { "\($0.location),\($0.length)" } ?? "-"].joined(separator: "|")
     }
 
-    static func image(for item: TextItem, canvas: CGSize, visibleCount: Int? = nil) -> UIImage {
-        let k = key(item, canvas: canvas, visible: visibleCount) as NSString
+    static func image(for item: TextItem, canvas: CGSize, visibleCount: Int? = nil, highlight: NSRange? = nil) -> UIImage {
+        let k = key(item, canvas: canvas, visible: visibleCount, highlight: highlight) as NSString
         if let c = cache.object(forKey: k) { return c }
-        let img = draw(item, canvas: canvas, visibleCount: visibleCount)
+        let img = draw(item, canvas: canvas, visibleCount: visibleCount, highlight: highlight)
         cache.setObject(img, forKey: k)
         return img
     }
 
-    static func ciImage(for item: TextItem, canvas: CGSize, visibleCount: Int? = nil) -> CIImage? {
-        let k = key(item, canvas: canvas, visible: visibleCount) as NSString
+    static func ciImage(for item: TextItem, canvas: CGSize, visibleCount: Int? = nil, highlight: NSRange? = nil) -> CIImage? {
+        let k = key(item, canvas: canvas, visible: visibleCount, highlight: highlight) as NSString
         if let c = ciCache.object(forKey: k) { return c }
-        guard let cg = image(for: item, canvas: canvas, visibleCount: visibleCount).cgImage else { return nil }
+        guard let cg = image(for: item, canvas: canvas, visibleCount: visibleCount, highlight: highlight).cgImage else { return nil }
         let ci = CIImage(cgImage: cg)
         ciCache.setObject(ci, forKey: k)
         return ci
     }
 
-    private static func draw(_ item: TextItem, canvas: CGSize, visibleCount: Int?) -> UIImage {
+    private static func draw(_ item: TextItem, canvas: CGSize, visibleCount: Int?, highlight: NSRange? = nil) -> UIImage {
         let s = item.style
         let ref = min(canvas.width, canvas.height) * 1.6
         let fontSize = max(8, s.size * ref)
@@ -87,7 +88,11 @@ enum TextRenderer {
             full.removeAttribute(.shadow, range: range)
         }
 
-        let maxWidth = canvas.width * 0.9
+        if let h = highlight, h.location >= 0, h.location + h.length <= (text as NSString).length {
+            full.addAttribute(.foregroundColor, value: UIColor(hex: s.highlightHex, alpha: CGFloat(s.opacity)), range: h)
+        }
+
+        let maxWidth = canvas.width * (item.isCaption ? 0.82 : 0.9)
         let bounds = full.boundingRect(with: CGSize(width: maxWidth, height: .greatestFiniteMagnitude),
                                        options: [.usesLineFragmentOrigin, .usesFontLeading],
                                        context: nil).integral
@@ -107,6 +112,49 @@ enum TextRenderer {
                       options: [.usesLineFragmentOrigin, .usesFontLeading],
                       context: nil)
         }
+    }
+}
+
+/// Altyazı kelime zamanlaması yardımcıları
+enum CaptionTiming {
+    /// Metin elle değiştirildiyse kelimeleri süreye eşit dağıtır
+    static func words(_ item: TextItem) -> [CaptionWord] {
+        let parts = item.text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+        if !item.words.isEmpty, item.words.map(\.text) == parts { return item.words }
+        guard !parts.isEmpty else { return [] }
+        let total = item.duration
+        let weights = parts.map { Double(max(1, $0.count)) }
+        let sum = weights.reduce(0, +)
+        var t = 0.0
+        return zip(parts, weights).map { word, w in
+            let d = total * w / sum
+            defer { t += d }
+            return CaptionWord(text: word, start: t, end: t + d)
+        }
+    }
+
+    /// Ekranda gösterilecek metindeki her kelimenin aralığı
+    static func ranges(_ item: TextItem) -> [NSRange] {
+        let display = TextRenderer.displayText(item) as NSString
+        var result: [NSRange] = []
+        var searchFrom = 0
+        for w in words(item) {
+            let shown = item.style.uppercase ? w.text.uppercased(with: Locale(identifier: "tr_TR")) : w.text
+            let r = display.range(of: shown, options: [], range: NSRange(location: searchFrom, length: display.length - searchFrom))
+            if r.location == NSNotFound { result.append(NSRange(location: searchFrom, length: 0)) } else {
+                result.append(r)
+                searchFrom = r.location + r.length
+            }
+        }
+        return result
+    }
+
+    static func currentIndex(_ item: TextItem, local: Double) -> Int? {
+        let ws = words(item)
+        guard !ws.isEmpty else { return nil }
+        var idx: Int? = nil
+        for (i, w) in ws.enumerated() where w.start <= local + 0.001 { idx = i }
+        return idx ?? 0
     }
 }
 

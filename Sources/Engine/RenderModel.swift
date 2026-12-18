@@ -67,7 +67,7 @@ final class RenderBox: @unchecked Sendable {
     }
 }
 
-final class TFKInstruction: NSObject, AVVideoCompositionInstructionProtocol, @unchecked Sendable {
+final class ArdInstruction: NSObject, AVVideoCompositionInstructionProtocol, @unchecked Sendable {
     let timeRange: CMTimeRange
     let enablePostProcessing = false
     let containsTweening = true

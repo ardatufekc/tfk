@@ -158,10 +158,10 @@ enum CompositionBuilder {
 
         let box = RenderBox(RenderModel(project: project, main: segments, overlays: overlaySegs))
         let ids = vLanes.compactMap { $0?.trackID } + overlayIDs
-        let instruction = TFKInstruction(timeRange: CMTimeRange(start: .zero, duration: comp.duration), trackIDs: ids, box: box)
+        let instruction = ArdInstruction(timeRange: CMTimeRange(start: .zero, duration: comp.duration), trackIDs: ids, box: box)
 
         let vc = AVMutableVideoComposition()
-        vc.customVideoCompositorClass = TFKCompositor.self
+        vc.customVideoCompositorClass = ArdCompositor.self
         vc.renderSize = renderSize
         vc.frameDuration = CMTime(value: 1, timescale: CMTimeScale(max(1, fps)))
         vc.instructions = [instruction]

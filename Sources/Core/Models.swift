@@ -110,7 +110,20 @@ struct ChromaKey: Codable, Equatable {
 }
 
 enum TransitionKind: String, Codable, CaseIterable, Identifiable {
-    case none, crossfade, fadeBlack, fadeWhite, slideLeft, slideRight, slideUp, zoomIn, zoomOut, wipe
+    case none
+    // Temel
+    case crossfade, fadeBlack, fadeWhite, blur, dissolve
+    // Hareket
+    case slideLeft, slideRight, slideUp, slideDown
+    case coverLeft, coverRight, coverUp, coverDown
+    case revealLeft, revealUp
+    // Zoom ve dönme
+    case zoomIn, zoomOut, zoomBlur, spin, swirl
+    // Silme ve maske
+    case wipe, wipeRight, wipeUp, wipeDown, circleOpen, circleClose, curtain, bars
+    // Efekt
+    case flash, glitch, pixelate, shake, ripple, pageCurl, copyMachine
+
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -118,26 +131,66 @@ enum TransitionKind: String, Codable, CaseIterable, Identifiable {
         case .crossfade: return "Çapraz"
         case .fadeBlack: return "Siyah"
         case .fadeWhite: return "Beyaz"
-        case .slideLeft: return "Sola kay"
-        case .slideRight: return "Sağa kay"
-        case .slideUp: return "Yukarı"
+        case .blur: return "Bulanık"
+        case .dissolve: return "Erime"
+        case .slideLeft: return "Sola it"
+        case .slideRight: return "Sağa it"
+        case .slideUp: return "Yukarı it"
+        case .slideDown: return "Aşağı it"
+        case .coverLeft: return "Soldan ört"
+        case .coverRight: return "Sağdan ört"
+        case .coverUp: return "Alttan ört"
+        case .coverDown: return "Üstten ört"
+        case .revealLeft: return "Sola aç"
+        case .revealUp: return "Yukarı aç"
         case .zoomIn: return "Yakınlaş"
         case .zoomOut: return "Uzaklaş"
+        case .zoomBlur: return "Zoom blur"
+        case .spin: return "Dönme"
+        case .swirl: return "Girdap"
         case .wipe: return "Silme"
+        case .wipeRight: return "Sağa sil"
+        case .wipeUp: return "Yukarı sil"
+        case .wipeDown: return "Aşağı sil"
+        case .circleOpen: return "Daire aç"
+        case .circleClose: return "Daire kapa"
+        case .curtain: return "Perde"
+        case .bars: return "Şeritler"
+        case .flash: return "Flaş"
+        case .glitch: return "Glitch"
+        case .pixelate: return "Piksel"
+        case .shake: return "Sarsıntı"
+        case .ripple: return "Dalga"
+        case .pageCurl: return "Sayfa"
+        case .copyMachine: return "Tarayıcı"
         }
     }
     var icon: String {
         switch self {
         case .none: return "nosign"
-        case .crossfade: return "square.on.square"
+        case .crossfade, .dissolve: return "square.on.square"
         case .fadeBlack: return "circle.lefthalf.filled"
-        case .fadeWhite: return "sun.max"
-        case .slideLeft: return "arrow.left.square"
-        case .slideRight: return "arrow.right.square"
-        case .slideUp: return "arrow.up.square"
+        case .fadeWhite, .flash: return "sun.max"
+        case .blur, .zoomBlur: return "aqi.medium"
+        case .slideLeft, .coverLeft, .revealLeft: return "arrow.left.square"
+        case .slideRight, .coverRight: return "arrow.right.square"
+        case .slideUp, .coverUp, .revealUp: return "arrow.up.square"
+        case .slideDown, .coverDown: return "arrow.down.square"
         case .zoomIn: return "plus.magnifyingglass"
         case .zoomOut: return "minus.magnifyingglass"
-        case .wipe: return "rectangle.righthalf.inset.filled"
+        case .spin: return "arrow.clockwise"
+        case .swirl: return "tornado"
+        case .wipe, .wipeRight: return "rectangle.righthalf.inset.filled"
+        case .wipeUp, .wipeDown: return "rectangle.bottomhalf.inset.filled"
+        case .circleOpen, .circleClose: return "circle.dashed"
+        case .curtain: return "theatermasks"
+        case .bars: return "line.3.horizontal"
+        case .glitch: return "waveform.path.ecg"
+        case .pixelate: return "square.grid.3x3"
+        case .shake: return "iphone.radiowaves.left.and.right"
+        case .ripple: return "water.waves"
+        case .pageCurl: return "book"
+        case .copyMachine: return "scanner"
         }
     }
 }
@@ -176,6 +229,7 @@ struct Clip: Identifiable, Codable, Equatable {
     var adjust = Adjustments()
     var filter: FilterPreset = .none
     var filterIntensity = 1.0
+    var chroma = ChromaKey()
     /// Bir sonraki klibe geçiş
     var transition = Transition()
 
@@ -274,6 +328,8 @@ struct TextStyle: Codable, Equatable {
     var letterSpacing = 0.0
     var lineSpacing = 0.0
     var uppercase = false
+    /// Altyazıda o an söylenen kelimenin rengi
+    var highlightHex = "#FFD60A"
 
     static let caption = TextStyle(fontName: "System", bold: true, size: 0.042, colorHex: "#FFFFFF",
                                    strokeHex: "#000000", strokeWidth: 0.35, shadow: true)
@@ -309,8 +365,30 @@ struct TextItem: Identifiable, Codable, Equatable {
     var animIn: TextAnimation = .none
     var animOut: TextAnimation = .none
     var animDuration = 0.4
+    /// Otomatik altyazıda kelimelerin zamanları (öğenin başlangıcına göre)
+    var words: [CaptionWord] = []
+    var captionMode: CaptionMode = .highlight
 
     var duration: Double { max(0.1, end - start) }
+}
+
+struct CaptionWord: Codable, Equatable {
+    var text: String
+    var start: Double
+    var end: Double
+}
+
+enum CaptionMode: String, Codable, CaseIterable, Identifiable {
+    case plain, highlight, reveal, single
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .plain: return "Sabit"
+        case .highlight: return "Karaoke"
+        case .reveal: return "Kelime kelime"
+        case .single: return "Tek kelime"
+        }
+    }
 }
 
 // MARK: - Tuval ve çıktı
@@ -346,7 +424,7 @@ enum BackgroundKind: String, Codable, CaseIterable, Identifiable {
 }
 
 struct CanvasSettings: Codable, Equatable {
-    var aspect: AspectRatio = .portrait
+    var aspect: AspectRatio = .original
     var background: BackgroundKind = .color
     var bgHex = "#000000"
     var blurAmount = 0.6
@@ -397,6 +475,11 @@ struct EditorProject: Codable, Equatable {
     var canvas = CanvasSettings()
     var captionStyle = TextStyle.caption
     var export = ExportSettings()
+    /// Kapak olarak seçilen an (saniye)
+    var coverTime: Double?
+    var coverTitle = ""
+    var coverStyle = TextStyle(fontName: "Montserrat-Thin", bold: true, size: 0.07, colorHex: "#FFFFFF", shadow: true)
+    var coverInVideo = true
 
     // Ana iz zamanlaması (geçişler klipleri üst üste bindirir)
 

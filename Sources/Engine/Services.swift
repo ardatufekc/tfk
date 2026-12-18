@@ -71,7 +71,7 @@ enum AudioTools {
         let comp = AVMutableComposition()
         guard let src = try await asset.loadTracks(withMediaType: .audio).first,
               let t = comp.addMutableTrack(withMediaType: .audio, preferredTrackID: kCMPersistentTrackID_Invalid) else {
-            throw NSError(domain: "TFK", code: 2, userInfo: [NSLocalizedDescriptionKey: "Bu dosyada ses yok."])
+            throw NSError(domain: "ArdCut", code: 2, userInfo: [NSLocalizedDescriptionKey: "Bu dosyada ses yok."])
         }
         try t.insertTimeRange(CMTimeRange(start: CompositionBuilder.time(start), end: CompositionBuilder.time(end)), of: src, at: .zero)
         let safe = title.replacingOccurrences(of: "/", with: "-").prefix(40)
@@ -83,7 +83,7 @@ enum AudioTools {
     static func exportAudio(_ asset: AVAsset, to url: URL, timeRange: CMTimeRange? = nil) async throws {
         try? FileManager.default.removeItem(at: url)
         guard let s = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetAppleM4A) else {
-            throw NSError(domain: "TFK", code: 3, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
+            throw NSError(domain: "ArdCut", code: 3, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
         }
         s.outputURL = url
         s.outputFileType = .m4a
@@ -92,7 +92,7 @@ enum AudioTools {
             s.exportAsynchronously { c.resume() }
         }
         if s.status != .completed {
-            throw s.error ?? NSError(domain: "TFK", code: 4, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
+            throw s.error ?? NSError(domain: "ArdCut", code: 4, userInfo: [NSLocalizedDescriptionKey: "Ses dışa aktarılamadı."])
         }
     }
 }
@@ -162,24 +162,100 @@ enum AutoCaptioner {
         }
     }
 
+    static var usesNewEngine: Bool {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) { return true }
+        #endif
+        return false
+    }
+
     static func run(project: EditorProject, localeID: String, maxWords: Int,
                     progress: @escaping (Double) -> Void) async throws -> [TextItem] {
-        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else {
-            throw NSError(domain: "TFK", code: 10, userInfo: [NSLocalizedDescriptionKey: "Bu dil için konuşma tanıma şu an kullanılamıyor."])
-        }
         let comp = try await CompositionBuilder.speechAudio(project)
         let total = project.duration
         guard total > 0.3, !comp.tracks.isEmpty else {
-            throw NSError(domain: "TFK", code: 11, userInfo: [NSLocalizedDescriptionKey: "Videoda konuşma sesi bulunamadı."])
+            throw NSError(domain: "ArdCut", code: 11, userInfo: [NSLocalizedDescriptionKey: "Videoda konuşma sesi bulunamadı."])
+        }
+        var words: [Word] = []
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            words = try await runModern(comp: comp, total: total, localeID: localeID, progress: progress)
+        } else {
+            words = try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
+        }
+        #else
+        words = try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
+        #endif
+        return group(clean(words), maxWords: maxWords, style: project.captionStyle, total: total)
+    }
+
+    // MARK: Yeni motor (iOS 26: SpeechAnalyzer, cihaz içinde, uzun ses)
+
+    #if compiler(>=6.2)
+    @available(iOS 26.0, *)
+    private static func runModern(comp: AVAsset, total: Double, localeID: String,
+                                  progress: @escaping (Double) -> Void) async throws -> [Word] {
+        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: localeID)) else {
+            throw NSError(domain: "ArdCut", code: 12, userInfo: [NSLocalizedDescriptionKey: "Bu dil cihazda desteklenmiyor."])
+        }
+        let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
+                                            attributeOptions: [.audioTimeRange])
+        if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+            progress(0.02)
+            try await request.downloadAndInstall()
         }
 
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("ardcut_speech.m4a")
+        try await AudioTools.exportAudio(comp, to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let file = try AVAudioFile(forReading: url)
+
+        let analyzer = SpeechAnalyzer(modules: [transcriber])
+        let collector = Task { () -> [Word] in
+            var out: [Word] = []
+            for try await result in transcriber.results {
+                let text = result.text
+                for run in text.runs {
+                    let piece = String(text[run.range].characters)
+                    guard let range = run.audioTimeRange else { continue }
+                    let start = range.start.seconds
+                    let end = range.end.seconds
+                    let parts = piece.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+                    guard !parts.isEmpty, start.isFinite, end.isFinite else { continue }
+                    let step = max(0.01, (end - start) / Double(parts.count))
+                    for (i, w) in parts.enumerated() {
+                        out.append(Word(text: w, start: start + Double(i) * step, end: start + Double(i + 1) * step))
+                    }
+                    progress(min(0.98, end / max(total, 0.1)))
+                }
+            }
+            return out
+        }
+        if let last = try await analyzer.analyzeSequence(from: file) {
+            try await analyzer.finalizeAndFinish(through: last)
+        } else {
+            await analyzer.cancelAndFinishNow()
+        }
+        let words = try await collector.value
+        progress(1)
+        return words.sorted { $0.start < $1.start }
+    }
+    #endif
+
+    // MARK: Eski motor (iOS 25 ve öncesi)
+
+    private static func runLegacy(comp: AVAsset, total: Double, localeID: String,
+                                  progress: @escaping (Double) -> Void) async throws -> [Word] {
+        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else {
+            throw NSError(domain: "ArdCut", code: 10, userInfo: [NSLocalizedDescriptionKey: "Bu dil için konuşma tanıma şu an kullanılamıyor."])
+        }
         let onDevice = recognizer.supportsOnDeviceRecognition
         let chunk = onDevice ? min(total, 600) : 50.0
         var words: [Word] = []
         var offset = 0.0
         while offset < total - 0.2 {
             let len = min(chunk, total - offset)
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("tfk_speech_\(Int(offset)).m4a")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("ardcut_speech_\(Int(offset)).m4a")
             try await AudioTools.exportAudio(comp, to: url, timeRange: CMTimeRange(start: CompositionBuilder.time(offset),
                                                                                    duration: CompositionBuilder.time(len)))
             let found = try await recognize(url, recognizer: recognizer, onDevice: onDevice)
@@ -188,7 +264,7 @@ enum AutoCaptioner {
             offset += len
             progress(min(1, offset / total))
         }
-        return group(words, maxWords: maxWords, style: project.captionStyle)
+        return words
     }
 
     private static func recognize(_ url: URL, recognizer: SFSpeechRecognizer, onDevice: Bool) async throws -> [Word] {
@@ -200,48 +276,78 @@ enum AutoCaptioner {
 
         return try await withCheckedThrowingContinuation { c in
             var done = false
-            recognizer.recognitionTask(with: request) { result, error in
+            _ = recognizer.recognitionTask(with: request) { result, error in
                 if done { return }
                 if let result, result.isFinal {
                     done = true
-                    let ws = result.bestTranscription.segments.map {
+                    c.resume(returning: result.bestTranscription.segments.map {
                         Word(text: $0.substring, start: $0.timestamp, end: $0.timestamp + $0.duration)
-                    }
-                    c.resume(returning: ws)
+                    })
                 } else if let error {
                     done = true
                     let ns = error as NSError
-                    // Konuşma bulunamadıysa boş dön
                     if ns.code == 1110 || ns.code == 203 { c.resume(returning: []) } else { c.resume(throwing: error) }
                 }
             }
         }
     }
 
-    private static func group(_ words: [Word], maxWords: Int, style: TextStyle) -> [TextItem] {
+    // MARK: Gruplama
+
+    /// Boş ve tekrar eden parçaları temizler, süreleri düzeltir
+    private static func clean(_ words: [Word]) -> [Word] {
+        var out: [Word] = []
+        for var w in words.sorted(by: { $0.start < $1.start }) {
+            w.text = w.text.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !w.text.isEmpty else { continue }
+            // Sadece noktalama ise önceki kelimeye ekle
+            if w.text.allSatisfy({ $0.isPunctuation }), !out.isEmpty {
+                out[out.count - 1].text += w.text
+                continue
+            }
+            if let last = out.last, w.start < last.end { w.start = last.end }
+            w.end = max(w.end, w.start + 0.12)
+            out.append(w)
+        }
+        return out
+    }
+
+    private static func group(_ words: [Word], maxWords: Int, style: TextStyle, total: Double) -> [TextItem] {
         var items: [TextItem] = []
         var current: [Word] = []
+        let maxChars = maxWords <= 2 ? 16 : 28
+
         func flush() {
             guard let f = current.first, let l = current.last else { return }
-            let text = current.map(\.text).joined(separator: " ")
-            items.append(TextItem(text: text, start: f.start, end: max(l.end, f.start + 0.4), isCaption: true,
-                                  style: style, transform: Transform2D(y: 0.3)))
+            let start = max(0, f.start - 0.05)
+            let end = min(total, max(l.end + 0.15, start + 0.5))
+            let rel = current.map { CaptionWord(text: $0.text, start: $0.start - start, end: $0.end - start) }
+            var item = TextItem(text: current.map(\.text).joined(separator: " "), start: start, end: end, isCaption: true,
+                                style: style, transform: Transform2D(y: 0.3))
+            item.words = rel
+            items.append(item)
             current = []
         }
+
         for w in words {
             if let last = current.last {
                 let gap = w.start - last.end
                 let span = w.end - (current.first?.start ?? w.start)
-                if current.count >= maxWords || gap > 0.7 || span > 3.2 { flush() }
+                let chars = current.map(\.text.count).reduce(0, +) + current.count + w.text.count
+                if current.count >= maxWords || gap > 0.6 || span > 3.0 || chars > maxChars { flush() }
             }
             current.append(w)
             if let ch = w.text.last, ".?!…".contains(ch) { flush() }
         }
         flush()
-        // Ardışık altyazılar çakışmasın, aralar kısaysa birleşsin
+
+        // Ardışık altyazılar çakışmasın; küçük boşlukları kapat
         for i in 0..<max(0, items.count - 1) {
-            if items[i].end > items[i + 1].start { items[i].end = items[i + 1].start }
-            else if items[i + 1].start - items[i].end < 0.25 { items[i].end = items[i + 1].start }
+            if items[i].end > items[i + 1].start {
+                items[i].end = items[i + 1].start
+            } else if items[i + 1].start - items[i].end < 0.3 {
+                items[i].end = items[i + 1].start
+            }
         }
         return items
     }
@@ -274,13 +380,14 @@ final class ExportController: ObservableObject {
             do {
                 let size = project.renderSize(project.export.resolution)
                 outputSize = size
-                let built = try await CompositionBuilder.build(project, renderSize: size, fps: project.export.fps)
+                let final = await projectWithCover(project, size: size)
+                let built = try await CompositionBuilder.build(final, renderSize: size, fps: project.export.fps)
                 let preset = project.export.codec == .hevc ? AVAssetExportPresetHEVCHighestQuality : AVAssetExportPresetHighestQuality
                 guard let s = AVAssetExportSession(asset: built.composition, presetName: preset) else {
                     state = .failed("Dışa aktarma başlatılamadı.")
                     return
                 }
-                let url = MediaStore.exportsDir.appendingPathComponent("TFK-\(Int(Date().timeIntervalSince1970)).mp4")
+                let url = MediaStore.exportsDir.appendingPathComponent("ArdCut-\(Int(Date().timeIntervalSince1970)).mp4")
                 try? FileManager.default.removeItem(at: url)
                 s.outputURL = url
                 s.outputFileType = .mp4
@@ -316,6 +423,24 @@ final class ExportController: ObservableObject {
     }
 
     func cancel() { session?.cancelExport() }
+
+    /// Seçilen kapağı videonun ilk karesi yapar (galeri ve Instagram bunu kapak olarak gösterir)
+    private func projectWithCover(_ p: EditorProject, size: CGSize) async -> EditorProject {
+        guard p.coverInVideo, p.coverTime != nil,
+              let img = await EditorViewModel.coverImage(project: p, maxSide: nil, renderSize: size),
+              let data = img.jpegData(compressionQuality: 0.95),
+              let name = try? MediaStore.write(data, ext: "jpg") else { return p }
+        var cover = Clip(kind: .image, fileName: name, sourceDuration: 3600,
+                         pixelWidth: Double(size.width), pixelHeight: Double(size.height), start: 0, end: 0.1)
+        cover.fit = .fill
+        let dc = cover.duration
+        var q = p
+        q.clips.insert(cover, at: 0)
+        for i in q.texts.indices { q.texts[i].start += dc; q.texts[i].end += dc }
+        for i in q.layers.indices { q.layers[i].start += dc }
+        for i in q.audios.indices { q.audios[i].start += dc }
+        return q
+    }
 
     func saveToPhotos(_ url: URL) async {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
