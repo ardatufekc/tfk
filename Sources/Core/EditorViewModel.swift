@@ -25,6 +25,7 @@ final class EditorViewModel: ObservableObject {
     @Published var isScrubbing = false
     @Published var pps: Double = 50
     @Published var busyMessage: String?
+    @Published var busyProgress: Double?
     @Published var errorMessage: String?
     @Published var toast: String?
     @Published private(set) var undoCount = 0
@@ -624,6 +625,7 @@ final class EditorViewModel: ObservableObject {
         for l in o.layers where target != .layer(l.id) { pts += [l.start, l.end] }
         for x in o.texts where target != .text(x.id) { pts += [x.start, x.end] }
         for a in o.audios where target != .audio(a.id) { pts += [a.start, a.end] }
+        for a in o.audios { pts += a.timelineBeats }
         return pts
     }
 

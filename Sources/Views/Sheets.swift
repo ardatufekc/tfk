@@ -74,6 +74,34 @@ struct SpeedSheet: View {
                     .font(.system(size: 13, weight: .semibold))
                 }
             }
+            if let i = vm.selectedClipIndex {
+                let curve = vm.binding({ p in i < p.clips.count ? p.clips[i].speedCurve : SpeedCurve.none },
+                                       { p, v in if i < p.clips.count { p.clips[i].speedCurve = v } })
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Hız eğrisi").font(.system(size: 13, weight: .bold)).foregroundStyle(.secondary)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(SpeedCurve.allCases) { c in
+                                Button {
+                                    curve.wrappedValue = c
+                                    vm.endLive()
+                                } label: {
+                                    VStack(spacing: 4) {
+                                        CurveShape(points: c.points)
+                                            .stroke(curve.wrappedValue == c ? Theme.accent : Color.white, lineWidth: 2)
+                                            .frame(width: 56, height: 26)
+                                        Text(c.title).font(.system(size: 11, weight: .medium))
+                                    }
+                                    .padding(6)
+                                    .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 18)
+            }
             Spacer(minLength: 0)
         }
     }
@@ -580,5 +608,21 @@ struct VoiceoverSheet: View {
                 vm.errorMessage = "Kayıt başlatılamadı: \(error.localizedDescription)"
             }
         }
+    }
+}
+
+
+/// Hız eğrisinin küçük çizimi
+struct CurveShape: Shape {
+    let points: [Double]
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let maxV = max(3, points.max() ?? 1)
+        for (i, v) in points.enumerated() {
+            let x = rect.minX + rect.width * CGFloat(i) / CGFloat(max(1, points.count - 1))
+            let y = rect.maxY - rect.height * CGFloat(v / maxV)
+            if i == 0 { p.move(to: CGPoint(x: x, y: y)) } else { p.addLine(to: CGPoint(x: x, y: y)) }
+        }
+        return p
     }
 }

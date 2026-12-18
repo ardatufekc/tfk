@@ -3,7 +3,7 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 enum EditorSheet: String, Identifiable {
-    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover, cover
+    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover, cover, mask, crop, animation, effect, voiceFX, beats, tts
     var id: String { rawValue }
 }
 
@@ -38,6 +38,8 @@ struct EditorView: View {
     @State private var showImporter = false
     @State private var importerMode: ImporterMode = .audio
     @State private var shareURL: URL?
+    @State private var savingTemplate = false
+    @State private var templateName = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -101,6 +103,16 @@ struct EditorView: View {
         .onChange(of: sheet) { s in
             vm.coverEditing = (s == .cover)
         }
+        .alert("Şablon olarak kaydet", isPresented: $savingTemplate) {
+            TextField("Şablon adı", text: $templateName)
+            Button("Kaydet") {
+                TemplateLibrary.shared.saveUserTemplate(from: vm.project, title: templateName.isEmpty ? "Şablonum" : templateName)
+                vm.flash("Şablonlar > Benim bölümüne kaydedildi")
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Kurgu yapısı (süreler, geçişler, efektler, yazılar) kaydedilir; medya kaydedilmez.")
+        }
     }
 
     private var pickerFilter: PHPickerFilter {
@@ -129,6 +141,10 @@ struct EditorView: View {
             Menu {
                 Button { sheet = .cover } label: { Label("Kapak seç", systemImage: "photo.on.rectangle") }
                 Button { sheet = .canvas } label: { Label("Format ve arka plan", systemImage: "aspectratio") }
+                Button {
+                    templateName = ProjectStore.meta(vm.projectID)?.name ?? "Şablonum"
+                    savingTemplate = true
+                } label: { Label("Şablon olarak kaydet", systemImage: "square.stack.3d.up") }
             } label: {
                 Image("Wordmark")
                     .resizable()
@@ -236,7 +252,11 @@ struct EditorView: View {
             ZStack {
                 Color.black.opacity(0.45).ignoresSafeArea()
                 VStack(spacing: 12) {
-                    ProgressView()
+                    if let p = vm.busyProgress, p > 0.01 {
+                        ProgressView(value: p).frame(width: 160)
+                    } else {
+                        ProgressView()
+                    }
                     Text(msg).font(.subheadline)
                 }
                 .padding(24)
@@ -261,7 +281,14 @@ struct EditorView: View {
 
     @ViewBuilder private func sheetView(_ s: EditorSheet) -> some View {
         switch s {
-        case .speed: SpeedSheet(vm: vm).presentationDetents([.height(250)])
+        case .speed: SpeedSheet(vm: vm).presentationDetents([.height(vm.selectedClipIndex != nil ? 350 : 250)])
+        case .mask: MaskSheet(vm: vm).presentationDetents([.height(420), .large])
+        case .crop: CropSheet(vm: vm).presentationDetents([.height(340)])
+        case .animation: ClipAnimationSheet(vm: vm).presentationDetents([.height(380), .large])
+        case .effect: EffectSheet(vm: vm).presentationDetents([.medium, .large])
+        case .voiceFX: VoiceEffectSheet(vm: vm).presentationDetents([.medium])
+        case .beats: BeatSheet(vm: vm).presentationDetents([.height(320)])
+        case .tts: TTSSheet(vm: vm).presentationDetents([.height(380)])
         case .volume: VolumeSheet(vm: vm).presentationDetents([.height(330)])
         case .adjust: AdjustSheet(vm: vm).presentationDetents([.height(340), .large])
         case .filter: FilterSheet(vm: vm).presentationDetents([.height(260)])

@@ -206,6 +206,180 @@ enum FitMode: String, Codable, CaseIterable, Identifiable {
     var title: String { self == .fit ? "Sığdır" : "Doldur" }
 }
 
+// MARK: - İleri düzey klip ayarları
+
+enum SpeedCurve: String, Codable, CaseIterable, Identifiable {
+    case none, montage, hero, bullet, jumpCut, flashIn, flashOut, rampUp, rampDown
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Sabit"
+        case .montage: return "Montaj"
+        case .hero: return "Kahraman"
+        case .bullet: return "Mermi"
+        case .jumpCut: return "Atlama"
+        case .flashIn: return "Hızlı giriş"
+        case .flashOut: return "Hızlı çıkış"
+        case .rampUp: return "Hızlan"
+        case .rampDown: return "Yavaşla"
+        }
+    }
+    /// 0...1 aralığında 11 noktadaki hız çarpanı
+    var points: [Double] {
+        switch self {
+        case .none: return Array(repeating: 1, count: 11)
+        case .montage: return [1.8, 1.8, 1.6, 0.6, 0.4, 0.4, 0.6, 1.6, 1.8, 1.8, 1.8]
+        case .hero: return [1.5, 1.5, 1.2, 0.3, 0.25, 0.25, 0.3, 1.2, 1.5, 1.5, 1.5]
+        case .bullet: return [2.5, 2.5, 2.0, 0.2, 0.15, 0.15, 0.2, 2.0, 2.5, 2.5, 2.5]
+        case .jumpCut: return [1, 1, 1, 3, 3, 1, 1, 3, 3, 1, 1]
+        case .flashIn: return [3, 2.5, 2, 1.5, 1, 1, 1, 1, 1, 1, 1]
+        case .flashOut: return [1, 1, 1, 1, 1, 1, 1.5, 2, 2.5, 3, 3]
+        case .rampUp: return [0.5, 0.6, 0.7, 0.85, 1, 1.2, 1.4, 1.7, 2, 2.4, 2.8]
+        case .rampDown: return [2.8, 2.4, 2, 1.7, 1.4, 1.2, 1, 0.85, 0.7, 0.6, 0.5]
+        }
+    }
+    static let segments = 10
+    /// k. parçanın ortalama hız çarpanı
+    func factor(_ k: Int) -> Double {
+        let p = points
+        return max(0.05, (p[k] + p[k + 1]) / 2)
+    }
+}
+
+enum MaskKind: String, Codable, CaseIterable, Identifiable {
+    case none, circle, rect, linear, mirror
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Yok"
+        case .circle: return "Daire"
+        case .rect: return "Dikdörtgen"
+        case .linear: return "Çizgi"
+        case .mirror: return "Ayna"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .none: return "nosign"
+        case .circle: return "circle"
+        case .rect: return "rectangle"
+        case .linear: return "line.diagonal"
+        case .mirror: return "rectangle.split.1x2"
+        }
+    }
+}
+
+struct MaskSettings: Codable, Equatable {
+    var kind: MaskKind = .none
+    var x = 0.0
+    var y = 0.0
+    var size = 0.6
+    var aspect = 1.0
+    var rotation = 0.0
+    var feather = 0.1
+    var invert = false
+}
+
+struct CropRect: Codable, Equatable {
+    var x = 0.0
+    var y = 0.0
+    var w = 1.0
+    var h = 1.0
+    var isFull: Bool { x == 0 && y == 0 && w == 1 && h == 1 }
+}
+
+enum ClipAnimKind: String, Codable, CaseIterable, Identifiable {
+    case none, fade, zoomIn, zoomOut, slideLeft, slideRight, slideUp, slideDown, spin, bounce, blur
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Yok"
+        case .fade: return "Belir"
+        case .zoomIn: return "Yakınlaş"
+        case .zoomOut: return "Uzaklaş"
+        case .slideLeft: return "Soldan"
+        case .slideRight: return "Sağdan"
+        case .slideUp: return "Alttan"
+        case .slideDown: return "Üstten"
+        case .spin: return "Dönerek"
+        case .bounce: return "Zıplama"
+        case .blur: return "Bulanık"
+        }
+    }
+}
+
+enum ClipLoopKind: String, Codable, CaseIterable, Identifiable {
+    case none, pulse, shake, swing, kenBurns, float, slowZoom
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Yok"
+        case .pulse: return "Nabız"
+        case .shake: return "Sallan"
+        case .swing: return "Salınım"
+        case .kenBurns: return "Ken Burns"
+        case .float: return "Süzül"
+        case .slowZoom: return "Yavaş zoom"
+        }
+    }
+}
+
+struct ClipAnimation: Codable, Equatable {
+    var inKind: ClipAnimKind = .none
+    var outKind: ClipAnimKind = .none
+    var loop: ClipLoopKind = .none
+    var inDuration = 0.5
+    var outDuration = 0.5
+    var isEmpty: Bool { inKind == .none && outKind == .none && loop == .none }
+}
+
+enum VideoEffect: String, Codable, CaseIterable, Identifiable {
+    case none, glitch, shake, flash, vhs, rgbSplit, zoomPulse, blur, lightLeak, filmGrain, flicker, dreamy, mirror, bw, invert, neon, pixel
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .none: return "Yok"
+        case .glitch: return "Glitch"
+        case .shake: return "Sarsıntı"
+        case .flash: return "Flaş"
+        case .vhs: return "VHS"
+        case .rgbSplit: return "RGB"
+        case .zoomPulse: return "Zoom vuruş"
+        case .blur: return "Bulanık"
+        case .lightLeak: return "Işık sızması"
+        case .filmGrain: return "Film greni"
+        case .flicker: return "Titreme"
+        case .dreamy: return "Rüya"
+        case .mirror: return "Ayna"
+        case .bw: return "Siyah beyaz"
+        case .invert: return "Negatif"
+        case .neon: return "Neon"
+        case .pixel: return "Piksel"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .none: return "nosign"
+        case .glitch: return "waveform.path.ecg"
+        case .shake: return "iphone.radiowaves.left.and.right"
+        case .flash: return "bolt.fill"
+        case .vhs: return "tv"
+        case .rgbSplit: return "circle.hexagongrid"
+        case .zoomPulse: return "plus.magnifyingglass"
+        case .blur: return "aqi.medium"
+        case .lightLeak: return "sun.haze"
+        case .filmGrain: return "film"
+        case .flicker: return "lightbulb"
+        case .dreamy: return "cloud"
+        case .mirror: return "rectangle.split.2x1"
+        case .bw: return "circle.righthalf.filled"
+        case .invert: return "circle.lefthalf.striped.horizontal"
+        case .neon: return "sparkles"
+        case .pixel: return "square.grid.3x3"
+        }
+    }
+}
+
 // MARK: - Ana klip
 
 struct Clip: Identifiable, Codable, Equatable {
@@ -232,8 +406,43 @@ struct Clip: Identifiable, Codable, Equatable {
     var chroma = ChromaKey()
     /// Bir sonraki klibe geçiş
     var transition = Transition()
+    var speedCurve: SpeedCurve = .none
+    var removeBackground = false
+    var mask = MaskSettings()
+    var crop = CropRect()
+    var flipH = false
+    var flipV = false
+    var animation = ClipAnimation()
+    var effect: VideoEffect = .none
+    var effectIntensity = 1.0
+    /// Sabitleme: kaynak saniyesinde başlangıç ve 15 fps'te (x, y) düzeltmeleri
+    var stabStart = 0.0
+    var stabData: [Double] = []
 
-    var duration: Double { max(0.1, (end - start) / speed) }
+    var duration: Double {
+        let len = max(0.01, end - start)
+        if speedCurve == .none { return max(0.1, len / speed) }
+        let seg = len / Double(SpeedCurve.segments)
+        var total = 0.0
+        for k in 0..<SpeedCurve.segments { total += seg / (speed * speedCurve.factor(k)) }
+        return max(0.1, total)
+    }
+
+    /// Zaman çizelgesindeki yerel saniyeyi kaynak videodaki saniyeye çevirir
+    func sourceTime(atLocal local: Double) -> Double {
+        if speedCurve == .none { return start + max(0, local) * speed }
+        let len = max(0.01, end - start)
+        let seg = len / Double(SpeedCurve.segments)
+        var t = max(0, local)
+        var src = start
+        for k in 0..<SpeedCurve.segments {
+            let d = seg / (speed * speedCurve.factor(k))
+            if t <= d { return src + t * speed * speedCurve.factor(k) }
+            t -= d
+            src += seg
+        }
+        return end
+    }
 }
 
 // MARK: - Katman (video / fotoğraf üst üste)
@@ -260,6 +469,14 @@ struct OverlayLayer: Identifiable, Codable, Equatable {
     var filterIntensity = 1.0
     var blend: BlendMode = .normal
     var chroma = ChromaKey()
+    var removeBackground = false
+    var mask = MaskSettings()
+    var crop = CropRect()
+    var flipH = false
+    var flipV = false
+    var animation = ClipAnimation()
+    var effect: VideoEffect = .none
+    var effectIntensity = 1.0
 
     var duration: Double { max(0.1, outPoint - inPoint) }
     var end: Double { start + duration }
@@ -293,9 +510,17 @@ struct AudioItem: Identifiable, Codable, Equatable {
     var fadeIn = 0.0
     var fadeOut = 0.0
     var volumeKeys: [Keyframe<Double>] = []
+    /// Müzikteki vuruşlar (kaynak saniyesi)
+    var beats: [Double] = []
+    var effectName = ""
 
     var duration: Double { max(0.1, (outPoint - inPoint) / speed) }
     var end: Double { start + duration }
+
+    /// Vuruşların zaman çizelgesindeki yerleri
+    var timelineBeats: [Double] {
+        beats.filter { $0 >= inPoint && $0 <= outPoint }.map { start + ($0 - inPoint) / speed }
+    }
 }
 
 // MARK: - Metin ve altyazı
@@ -588,7 +813,7 @@ struct EditorProject: Codable, Equatable {
     var trackKey: TrackKey {
         TrackKey(
             clips: clips.enumerated().map { i, c in
-                .init(id: c.id, file: c.fileName + c.kind.rawValue, a: c.start, b: c.end, c: c.speed, d: transitionDuration(after: i))
+                .init(id: c.id, file: c.fileName + c.kind.rawValue + c.speedCurve.rawValue, a: c.start, b: c.end, c: c.speed, d: transitionDuration(after: i))
             },
             layers: layers.map { .init(id: $0.id, file: $0.fileName + $0.kind.rawValue, a: $0.start, b: $0.inPoint, c: $0.outPoint, d: 0) },
             audios: audios.map { .init(id: $0.id, file: $0.fileName, a: $0.start, b: $0.inPoint, c: $0.outPoint, d: $0.speed) },

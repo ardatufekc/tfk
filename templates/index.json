@@ -1,0 +1,4586 @@
+{
+ "version": 1,
+ "templates": [
+  {
+   "id": "trend-flash-cuts",
+   "title": "Flaş kesimler",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.2,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [
+    {
+     "text": "BU ANIN",
+     "start": 0.1,
+     "end": 1.4,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FF375F",
+   "icon": "bolt.fill",
+   "description": "Hızlı kesim, flaş geçiş, vuruşlu zoom"
+  },
+  {
+   "id": "trend-glitch",
+   "title": "Glitch giriş",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.8,
+     "transition": "glitch",
+     "transitionDuration": 0.3,
+     "effect": "glitch"
+    },
+    {
+     "duration": 1.5
+    }
+   ],
+   "texts": [
+    {
+     "text": "GLITCH",
+     "start": 0.2,
+     "end": 2,
+     "preset": "neon",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#BF5AF2",
+   "icon": "waveform.path.ecg"
+  },
+  {
+   "id": "trend-zoom-blur",
+   "title": "Zoom blur",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.0,
+     "transition": "zoomBlur",
+     "transitionDuration": 0.35,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 1.6
+    }
+   ],
+   "texts": [],
+   "colorHex": "#0A84FF",
+   "icon": "plus.magnifyingglass"
+  },
+  {
+   "id": "trend-velocity",
+   "title": "Velocity",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.25,
+     "speedCurve": "montage"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.25,
+     "speedCurve": "montage"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.25,
+     "speedCurve": "montage"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.25,
+     "speedCurve": "montage"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.25,
+     "speedCurve": "montage"
+    }
+   ],
+   "texts": [
+    {
+     "text": "velocity",
+     "start": 0.2,
+     "end": 2.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0
+    }
+   ],
+   "colorHex": "#30D158",
+   "icon": "speedometer",
+   "description": "Hız eğrili montaj"
+  },
+  {
+   "id": "trend-shake",
+   "title": "Sarsıntı",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 0.7,
+     "transition": "shake",
+     "transitionDuration": 0.3,
+     "loop": "shake"
+    },
+    {
+     "duration": 1.3
+    }
+   ],
+   "texts": [
+    {
+     "text": "HAZIR MISIN?",
+     "start": 0.1,
+     "end": 2,
+     "preset": "shorts",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "iphone.radiowaves.left.and.right"
+  },
+  {
+   "id": "trend-rgb",
+   "title": "RGB split",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.9,
+     "transition": "pixelate",
+     "transitionDuration": 0.3,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 1.5
+    }
+   ],
+   "texts": [],
+   "colorHex": "#64D2FF",
+   "icon": "circle.hexagongrid",
+   "filter": "vivid",
+   "filterIntensity": 1.0
+  },
+  {
+   "id": "trend-spin",
+   "title": "Dönen kesim",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.0,
+     "transition": "spin",
+     "transitionDuration": 0.4
+    },
+    {
+     "duration": 1.5
+    }
+   ],
+   "texts": [
+    {
+     "text": "✨",
+     "start": 0.1,
+     "end": 1.5,
+     "preset": "classic",
+     "animIn": "zoom",
+     "animOut": "fade",
+     "y": -0.2,
+     "x": 0,
+     "size": 0.12
+    }
+   ],
+   "colorHex": "#FF6FD8",
+   "icon": "arrow.clockwise"
+  },
+  {
+   "id": "trend-swirl",
+   "title": "Girdap",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.1,
+     "transition": "swirl",
+     "transitionDuration": 0.45
+    },
+    {
+     "duration": 1.1,
+     "transition": "swirl",
+     "transitionDuration": 0.45
+    },
+    {
+     "duration": 1.1,
+     "transition": "swirl",
+     "transitionDuration": 0.45
+    },
+    {
+     "duration": 1.1,
+     "transition": "swirl",
+     "transitionDuration": 0.45
+    },
+    {
+     "duration": 1.1,
+     "transition": "swirl",
+     "transitionDuration": 0.45
+    },
+    {
+     "duration": 1.5
+    }
+   ],
+   "texts": [],
+   "colorHex": "#5E5CE6",
+   "icon": "tornado",
+   "filter": "vivid",
+   "filterIntensity": 1.0
+  },
+  {
+   "id": "trend-vhs",
+   "title": "VHS anı",
+   "category": "Trend",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.3,
+     "effect": "vhs"
+    },
+    {
+     "duration": 1.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.3,
+     "effect": "vhs"
+    },
+    {
+     "duration": 1.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.3,
+     "effect": "vhs"
+    },
+    {
+     "duration": 1.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.3,
+     "effect": "vhs"
+    },
+    {
+     "duration": 1.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.3,
+     "effect": "vhs"
+    }
+   ],
+   "texts": [
+    {
+     "text": "REC ●",
+     "start": 0.0,
+     "end": 7,
+     "preset": "type",
+     "animIn": "none",
+     "animOut": "none",
+     "y": -0.42,
+     "x": -0.32,
+     "size": 0.03
+    }
+   ],
+   "colorHex": "#8E8E93",
+   "icon": "tv",
+   "filter": "vintage",
+   "filterIntensity": 1.0
+  },
+  {
+   "id": "reels-0",
+   "title": "Bunu bilmiyordun",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.6,
+     "transition": "slideLeft",
+     "transitionDuration": 0.3,
+     "animIn": "zoomIn"
+    },
+    {
+     "duration": 1.6,
+     "transition": "slideLeft",
+     "transitionDuration": 0.3,
+     "animIn": "zoomIn"
+    },
+    {
+     "duration": 1.6,
+     "transition": "slideLeft",
+     "transitionDuration": 0.3,
+     "animIn": "zoomIn"
+    },
+    {
+     "duration": 1.6,
+     "transition": "slideLeft",
+     "transitionDuration": 0.3,
+     "animIn": "zoomIn"
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bunu bilmiyordun",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "shorts",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 6.2,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#FF375F",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-1",
+   "title": "3 ipucu",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.3,
+     "animIn": "slideUp"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.3,
+     "animIn": "slideUp"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.3,
+     "animIn": "slideUp"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.3,
+     "animIn": "slideUp"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.3,
+     "animIn": "slideUp"
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "3 ipucu",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 9.8,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-2",
+   "title": "Sonuna kadar izle",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "zoomIn",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "Sonuna kadar izle",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 9.400000000000002,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-3",
+   "title": "Günün özeti",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.3,
+     "animIn": "fade"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.3,
+     "animIn": "fade"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.3,
+     "animIn": "fade"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.3,
+     "animIn": "fade"
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "Günün özeti",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "outline",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 7.8,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#30D158",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-4",
+   "title": "Bak ne yaptım",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.6,
+     "transition": "crossfade",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "crossfade",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "crossfade",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "crossfade",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 1.6,
+     "transition": "crossfade",
+     "transitionDuration": 0.3
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bak ne yaptım",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "red",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 7.8,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#BF5AF2",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-5",
+   "title": "Önce / sonra",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideUp",
+     "transitionDuration": 0.3,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "Önce / sonra",
+     "start": 0.1,
+     "end": 2.4,
+     "preset": "boxWhite",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": -0.28,
+     "x": 0
+    },
+    {
+     "text": "Takip et ↗",
+     "start": 11.8,
+     "end": 99,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0.32,
+     "x": 0,
+     "size": 0.035
+    }
+   ],
+   "colorHex": "#64D2FF",
+   "icon": "play.rectangle.fill",
+   "description": "Dikkat çeken giriş yazısı ve hızlı tempo"
+  },
+  {
+   "id": "reels-countdown",
+   "title": "Geri sayım",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 1.2,
+     "transition": "flash",
+     "transitionDuration": 0.2
+    },
+    {
+     "duration": 1.2,
+     "transition": "flash",
+     "transitionDuration": 0.2
+    },
+    {
+     "duration": 1.2,
+     "transition": "flash",
+     "transitionDuration": 0.2
+    },
+    {
+     "duration": 1.2,
+     "transition": "flash",
+     "transitionDuration": 0.2
+    },
+    {
+     "duration": 1.2,
+     "transition": "flash",
+     "transitionDuration": 0.2
+    },
+    {
+     "duration": 2.5
+    }
+   ],
+   "texts": [
+    {
+     "text": "5",
+     "start": 0.0,
+     "end": 1.0,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "zoom",
+     "y": 0,
+     "x": 0,
+     "size": 0.15
+    },
+    {
+     "text": "4",
+     "start": 1.0,
+     "end": 2.0,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "zoom",
+     "y": 0,
+     "x": 0,
+     "size": 0.15
+    },
+    {
+     "text": "3",
+     "start": 2.0,
+     "end": 3.0,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "zoom",
+     "y": 0,
+     "x": 0,
+     "size": 0.15
+    },
+    {
+     "text": "2",
+     "start": 3.0,
+     "end": 4.0,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "zoom",
+     "y": 0,
+     "x": 0,
+     "size": 0.15
+    },
+    {
+     "text": "1",
+     "start": 4.0,
+     "end": 5.0,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "zoom",
+     "y": 0,
+     "x": 0,
+     "size": 0.15
+    }
+   ],
+   "colorHex": "#FF453A",
+   "icon": "timer"
+  },
+  {
+   "id": "reels-before-after",
+   "title": "Önce / Sonra",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "wipeRight",
+     "transitionDuration": 0.6
+    },
+    {
+     "duration": 3.0
+    }
+   ],
+   "texts": [
+    {
+     "text": "ÖNCE",
+     "start": 0.1,
+     "end": 2.3,
+     "preset": "box",
+     "animIn": "slideDown",
+     "animOut": "fade",
+     "y": -0.35,
+     "x": 0
+    },
+    {
+     "text": "SONRA",
+     "start": 2.6,
+     "end": 5.4,
+     "preset": "boxWhite",
+     "animIn": "slideDown",
+     "animOut": "fade",
+     "y": -0.35,
+     "x": 0
+    }
+   ],
+   "colorHex": "#32D158",
+   "icon": "rectangle.split.2x1"
+  },
+  {
+   "id": "reels-pov",
+   "title": "POV",
+   "category": "Reels",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.35,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.35,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.35,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.35,
+     "loop": "float"
+    }
+   ],
+   "texts": [
+    {
+     "text": "POV:",
+     "start": 0.1,
+     "end": 3,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0,
+     "size": 0.03
+    },
+    {
+     "text": "buraya yaz",
+     "start": 0.1,
+     "end": 3,
+     "preset": "shorts",
+     "animIn": "typewriter",
+     "animOut": "fade",
+     "y": -0.24,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FF6FD8",
+   "icon": "eye"
+  },
+  {
+   "id": "vlog-0",
+   "title": "Günlük vlog",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "crossfade",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "günlük vlog",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "hand",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "video.fill",
+   "filter": "warm",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "vlog-1",
+   "title": "Sabah rutini",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "slideLeft",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "slideLeft",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "slideLeft",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "slideLeft",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "slideLeft",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "sabah rutini",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "elegant",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#F2E8CF",
+   "icon": "video.fill",
+   "filter": "fade",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "vlog-2",
+   "title": "Hafta sonu",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.5,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 2.4,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.5,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 2.4,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.5,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 2.4,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.5,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 2.4,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.5,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "hafta sonu",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#5E5CE6",
+   "icon": "video.fill",
+   "filter": "cinematic",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "vlog-3",
+   "title": "Kafe günü",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "dissolve",
+     "transitionDuration": 0.5,
+     "loop": "float"
+    },
+    {
+     "duration": 2.4,
+     "transition": "dissolve",
+     "transitionDuration": 0.5,
+     "loop": "float"
+    },
+    {
+     "duration": 2.4,
+     "transition": "dissolve",
+     "transitionDuration": 0.5,
+     "loop": "float"
+    },
+    {
+     "duration": 2.4,
+     "transition": "dissolve",
+     "transitionDuration": 0.5,
+     "loop": "float"
+    },
+    {
+     "duration": 2.4,
+     "transition": "dissolve",
+     "transitionDuration": 0.5,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "kafe günü",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "type",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#A2845E",
+   "icon": "video.fill",
+   "filter": "instant",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "vlog-4",
+   "title": "Gece vlog",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "blur",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "blur",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "blur",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "blur",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 2.4,
+     "transition": "blur",
+     "transitionDuration": 0.5
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "gece vlog",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "neon",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "video.fill",
+   "filter": "cool",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "vlog-5",
+   "title": "Mini vlog",
+   "category": "Vlog",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.4,
+     "transition": "coverRight",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "coverRight",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "coverRight",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "coverRight",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.4,
+     "transition": "coverRight",
+     "transitionDuration": 0.5,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "mini vlog",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "classic",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "bugün",
+     "start": 0.3,
+     "end": 3.2,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.08,
+     "x": 0,
+     "size": 0.028
+    }
+   ],
+   "colorHex": "#30D158",
+   "icon": "video.fill",
+   "filter": "vivid",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "travel-0",
+   "title": "Yolculuk",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "YOLCULUK",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "title",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "airplane",
+   "filter": "cinematic",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "travel-1",
+   "title": "Deniz kenarı",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "ripple",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "DENIZ KENARI",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "elegant",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#64D2FF",
+   "icon": "water.waves",
+   "filter": "vivid",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "travel-2",
+   "title": "Şehir turu",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "ŞEHIR TURU",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#8E8E93",
+   "icon": "building.2.fill",
+   "filter": "chrome",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "travel-3",
+   "title": "Dağ havası",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "curtain",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "DAĞ HAVASI",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "outline",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#30D158",
+   "icon": "mountain.2.fill",
+   "filter": "cool",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "travel-4",
+   "title": "Yaz tatili",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "circleOpen",
+     "transitionDuration": 0.55,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "YAZ TATILI",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "shorts",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "sun.max.fill",
+   "filter": "warm",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "travel-5",
+   "title": "Kış masalı",
+   "category": "Seyahat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.0,
+     "transition": "dissolve",
+     "transitionDuration": 0.55,
+     "animIn": "zoomOut",
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "KIŞ MASALI",
+     "start": 0.2,
+     "end": 3.5,
+     "preset": "elegant",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    },
+    {
+     "text": "📍 konum",
+     "start": 0.6,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.1,
+     "x": 0,
+     "size": 0.026
+    }
+   ],
+   "colorHex": "#AEE1FF",
+   "icon": "snowflake",
+   "filter": "cool",
+   "filterIntensity": 0.8
+  },
+  {
+   "id": "slide-0",
+   "title": "Klasik slayt",
+   "category": "Slayt",
+   "aspect": "Orijinal",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "crossfade",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Klasik slayt",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "elegant",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#5E5CE6",
+   "icon": "photo.stack.fill",
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-1",
+   "title": "Sayfa çevir",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "pageCurl",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Sayfa çevir",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "classic",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#A2845E",
+   "icon": "photo.stack.fill",
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-2",
+   "title": "Polaroid",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 2.5,
+     "transition": "coverUp",
+     "transitionDuration": 0.7,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Polaroid",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "hand",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#F2E8CF",
+   "icon": "photo.stack.fill",
+   "filter": "instant",
+   "filterIntensity": 0.6,
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-3",
+   "title": "Ken Burns",
+   "category": "Slayt",
+   "aspect": "Orijinal",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "fadeBlack",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Ken Burns",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "minimal",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#3A3A3C",
+   "icon": "photo.stack.fill",
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-4",
+   "title": "Anı albümü",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 2.5,
+     "transition": "dissolve",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "filmGrain"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Anı albümü",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "type",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#8E6E53",
+   "icon": "photo.stack.fill",
+   "filter": "vintage",
+   "filterIntensity": 0.6,
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-5",
+   "title": "Pastel slayt",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 2.5,
+     "transition": "blur",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Pastel slayt",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "hand",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FFB5C8",
+   "icon": "photo.stack.fill",
+   "filter": "fade",
+   "filterIntensity": 0.6,
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-6",
+   "title": "Daire slayt",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "circleOpen",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Daire slayt",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "classic",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "photo.stack.fill",
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "slide-7",
+   "title": "Perde slayt",
+   "category": "Slayt",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.5,
+     "transition": "curtain",
+     "transitionDuration": 0.7,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Perde slayt",
+     "start": 0.3,
+     "end": 3.5,
+     "preset": "elegant",
+     "animIn": "fade",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0
+    }
+   ],
+   "colorHex": "#BF5AF2",
+   "icon": "photo.stack.fill",
+   "description": "Fotoğraflar için; yavaş kayma ve yumuşak geçiş"
+  },
+  {
+   "id": "beat-0",
+   "title": "Beat 120",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 0.5,
+     "effect": "zoomPulse"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#FF375F",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-1",
+   "title": "Beat 100",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.6,
+     "transition": "flash",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#FF9F0A",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-2",
+   "title": "Beat 90",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 0.67,
+     "transition": "glitch",
+     "transitionDuration": 0.15,
+     "effect": "glitch"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#BF5AF2",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-3",
+   "title": "Hızlı beat",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 0.4,
+     "effect": "shake"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#FF453A",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-4",
+   "title": "Bas vuruşu",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 0.5,
+     "transition": "zoomIn",
+     "transitionDuration": 0.15,
+     "effect": "flash"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#0A84FF",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-5",
+   "title": "Drop",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 0.45,
+     "transition": "pixelate",
+     "transitionDuration": 0.15,
+     "effect": "rgbSplit"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#64D2FF",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-6",
+   "title": "Ritim montaj",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 0.75,
+     "transition": "slideUp",
+     "transitionDuration": 0.15
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#30D158",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "beat-7",
+   "title": "Trap beat",
+   "category": "Beat",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 0.55,
+     "transition": "shake",
+     "transitionDuration": 0.15,
+     "effect": "vhs"
+    },
+    {
+     "duration": 1.2
+    }
+   ],
+   "texts": [],
+   "colorHex": "#5E5CE6",
+   "icon": "metronome",
+   "description": "Müziğini ekle, Vuruşlar > Klipleri vuruşa hizala ile tam oturt"
+  },
+  {
+   "id": "text-0",
+   "title": "Söz videosu",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom",
+     "effect": "dreamy"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom",
+     "effect": "dreamy"
+    }
+   ],
+   "texts": [
+    {
+     "text": "Hayat cesur olanları sever.",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "elegant",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#F2E8CF",
+   "icon": "textformat",
+   "filter": "fade",
+   "filterIntensity": 0.8,
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "text-1",
+   "title": "Motivasyon",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bugün başla.",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "title",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "textformat",
+   "filter": "drama",
+   "filterIntensity": 0.8,
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "text-2",
+   "title": "Not al",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    }
+   ],
+   "texts": [
+    {
+     "text": "Unutma: küçük adımlar",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "type",
+     "animIn": "typewriter",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#8E8E93",
+   "icon": "textformat",
+   "filter": "mono",
+   "filterIntensity": 0.8,
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "text-3",
+   "title": "Duyuru",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    }
+   ],
+   "texts": [
+    {
+     "text": "YENİ VİDEO YAYINDA",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "red",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#FF453A",
+   "icon": "textformat",
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "text-4",
+   "title": "Soru-cevap",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bana sor ↓",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "box",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "textformat",
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "text-5",
+   "title": "Daktilo hikâye",
+   "category": "Metin",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    },
+    {
+     "duration": 3.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.8,
+     "loop": "slowZoom"
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bir zamanlar…",
+     "start": 0.4,
+     "end": 8.0,
+     "preset": "type",
+     "animIn": "typewriter",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0
+    }
+   ],
+   "colorHex": "#A2845E",
+   "icon": "textformat",
+   "filter": "vintage",
+   "filterIntensity": 0.8,
+   "description": "Yazı odaklı; arka plana sakin videolar koy"
+  },
+  {
+   "id": "event-0",
+   "title": "Doğum günü",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "zoomIn",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Doğum günü",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "hand",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#FF6FD8",
+   "icon": "gift.fill",
+   "filter": "vivid",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-1",
+   "title": "Düğün",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "dissolve",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Düğün",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "elegant",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#F2E8CF",
+   "icon": "heart.fill",
+   "filter": "fade",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-2",
+   "title": "Yıl dönümü",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "blur",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Yıl dönümü",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "elegant",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#FF375F",
+   "icon": "heart.circle.fill",
+   "filter": "warm",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-3",
+   "title": "Mezuniyet",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "slideUp",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Mezuniyet",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "title",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "graduationcap.fill"
+  },
+  {
+   "id": "event-4",
+   "title": "Yeni yıl",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "flash",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Yeni yıl",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "neon",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#FFD60A",
+   "icon": "sparkles",
+   "filter": "vivid",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-5",
+   "title": "Bayram",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "crossfade",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bayram",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "elegant",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#30D158",
+   "icon": "moon.stars.fill",
+   "filter": "warm",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-6",
+   "title": "Bebek",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 2.2,
+     "transition": "circleOpen",
+     "transitionDuration": 0.6,
+     "loop": "kenBurns"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Bebek",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "hand",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#AEE1FF",
+   "icon": "figure.and.child.holdinghands",
+   "filter": "fade",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "event-7",
+   "title": "Arkadaşlar",
+   "category": "Özel gün",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 2.2,
+     "transition": "coverLeft",
+     "transitionDuration": 0.6,
+     "loop": "float"
+    },
+    {
+     "duration": 3
+    }
+   ],
+   "texts": [
+    {
+     "text": "Arkadaşlar",
+     "start": 0.3,
+     "end": 3.4,
+     "preset": "shorts",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0,
+     "x": 0,
+     "size": 0.07
+    }
+   ],
+   "colorHex": "#FF9F0A",
+   "icon": "person.3.fill",
+   "filter": "vivid",
+   "filterIntensity": 0.6
+  },
+  {
+   "id": "biz-0",
+   "title": "Ürün tanıtımı",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "wipe",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "ÜRÜN TANITIMI",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "minimal",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#3A3A3C",
+   "icon": "bag.fill",
+   "filter": "chrome",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "biz-1",
+   "title": "Yeni koleksiyon",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "coverUp",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "YENI KOLEKSIYON",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "elegant",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#F2E8CF",
+   "icon": "tag.fill",
+   "filter": "fade",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "biz-2",
+   "title": "İndirim",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "flash",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "flash",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "flash",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "flash",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "flash",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "İNDIRIM",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "red",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#FF453A",
+   "icon": "percent",
+   "filter": "vivid",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "biz-3",
+   "title": "Menü / restoran",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "slideLeft",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "MENÜ / RESTORAN",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "type",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#A2845E",
+   "icon": "fork.knife",
+   "filter": "warm",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "biz-4",
+   "title": "Emlak turu",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "crossfade",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "EMLAK TURU",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "minimal",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#0A84FF",
+   "icon": "house.fill",
+   "filter": "cinematic",
+   "filterIntensity": 0.7
+  },
+  {
+   "id": "biz-5",
+   "title": "Etkinlik duyurusu",
+   "category": "İş",
+   "aspect": "9:16",
+   "slots": [
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.0,
+     "transition": "zoomIn",
+     "transitionDuration": 0.4,
+     "animIn": "zoomOut"
+    },
+    {
+     "duration": 2.8
+    }
+   ],
+   "texts": [
+    {
+     "text": "ETKINLIK DUYURUSU",
+     "start": 0.2,
+     "end": 2.6,
+     "preset": "title",
+     "animIn": "slideUp",
+     "animOut": "fade",
+     "y": -0.3,
+     "x": 0
+    },
+    {
+     "text": "Detaylar için profile git",
+     "start": 10.200000000000001,
+     "end": 99,
+     "preset": "box",
+     "animIn": "pop",
+     "animOut": "fade",
+     "y": 0.3,
+     "x": 0,
+     "size": 0.032
+    }
+   ],
+   "colorHex": "#5E5CE6",
+   "icon": "calendar",
+   "filter": "drama",
+   "filterIntensity": 0.7
+  }
+ ]
+}

@@ -77,9 +77,16 @@ enum FrameRenderer {
         func mainImage(_ seg: MainSegment) -> CIImage? {
             guard let raw = frame(kind: seg.clip.kind, fileName: seg.clip.fileName, trackID: seg.trackID,
                                   orientation: seg.orientation, source: source) else { return nil }
-            var img = ImageFX.chroma(raw, seg.clip.chroma)
-            img = ImageFX.adjust(img, seg.clip.adjust)
-            img = ImageFX.filter(img, seg.clip.filter, intensity: seg.clip.filterIntensity)
+            let c = seg.clip
+            var img = MediaFX.prepare(raw, crop: c.crop, flipH: c.flipH, flipV: c.flipV)
+            if !c.stabData.isEmpty {
+                img = MediaFX.stabilized(img, clip: c, srcTime: c.sourceTime(atLocal: t - seg.start))
+            }
+            img = ImageFX.chroma(img, c.chroma)
+            if c.removeBackground { img = MediaFX.removePerson(img) }
+            img = ImageFX.adjust(img, c.adjust)
+            img = ImageFX.filter(img, c.filter, intensity: c.filterIntensity)
+            img = MediaFX.applyMask(img, c.mask)
             return img
         }
 
@@ -94,9 +101,13 @@ enum FrameRenderer {
 
         func placed(_ seg: MainSegment) -> CIImage? {
             guard let img = mainImage(seg) else { return nil }
-            let tr = KeyframeMath.transform(seg.clip.transformKeys, base: seg.clip.transform, at: t - seg.start)
-            let placedImg = place(img, canvas: size, fill: seg.clip.fit == .fill, transform: tr)
-            return ImageFX.opacity(placedImg, tr.opacity)
+            let local = t - seg.start
+            let base = KeyframeMath.transform(seg.clip.transformKeys, base: seg.clip.transform, at: local)
+            let (tr, blur) = MediaFX.animate(base, seg.clip.animation, local: local, duration: seg.duration)
+            var placedImg = place(img, canvas: size, fill: seg.clip.fit == .fill, transform: tr)
+            if blur > 0.1 { placedImg = ImageFX.blur(placedImg, radius: blur * Double(size.height) / 1080) }
+            placedImg = ImageFX.opacity(placedImg, tr.opacity)
+            return MediaFX.effect(placedImg, seg.clip.effect, intensity: seg.clip.effectIntensity, local: local, canvas: canvas)
         }
 
         if segs.count == 2, let tin = segs[1].transitionIn, tin.kind != .none, segs[1].transitionInDuration > 0 {
@@ -113,12 +124,19 @@ enum FrameRenderer {
             guard t >= l.start, t < l.end else { continue }
             guard var img = frame(kind: l.kind, fileName: l.fileName, trackID: ov.trackID,
                                   orientation: ov.orientation, source: source) else { continue }
+            let local = t - l.start
+            img = MediaFX.prepare(img, crop: l.crop, flipH: l.flipH, flipV: l.flipV)
             img = ImageFX.chroma(img, l.chroma)
+            if l.removeBackground { img = MediaFX.removePerson(img) }
             img = ImageFX.adjust(img, l.adjust)
             img = ImageFX.filter(img, l.filter, intensity: l.filterIntensity)
-            let tr = KeyframeMath.transform(l.transformKeys, base: l.transform, at: t - l.start)
+            img = MediaFX.applyMask(img, l.mask)
+            let base = KeyframeMath.transform(l.transformKeys, base: l.transform, at: local)
+            let (tr, blur) = MediaFX.animate(base, l.animation, local: local, duration: l.duration)
             img = place(img, canvas: size, fill: false, transform: tr)
+            if blur > 0.1 { img = ImageFX.blur(img, radius: blur * Double(size.height) / 1080) }
             img = ImageFX.opacity(img, tr.opacity)
+            img = MediaFX.effect(img, l.effect, intensity: l.effectIntensity, local: local, canvas: canvas)
             out = ImageFX.blend(img, over: out, mode: l.blend).cropped(to: canvas)
         }
 

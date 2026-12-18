@@ -25,6 +25,10 @@ struct HomeView: View {
     @State private var renaming: ProjectMeta?
     @State private var newName = ""
     @State private var deleting: ProjectMeta?
+    @State private var showTemplates = false
+    @State private var pendingOpen: UUID?
+    @State private var pickedTemplate: VideoTemplate?
+    @ObservedObject private var templates = TemplateLibrary.shared
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -33,6 +37,7 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 22) {
                 header
                 actions
+                templatesSection
                 projectsSection
             }
             .padding(.horizontal, 18)
@@ -42,6 +47,28 @@ struct HomeView: View {
         .onAppear {
             FontLibrary.setup()
             library.reload()
+        }
+        .task { await templates.refresh() }
+        .fullScreenCover(isPresented: $showTemplates, onDismiss: {
+            if let id = pendingOpen {
+                pendingOpen = nil
+                library.reload()
+                openProject = OpenProject(id: id)
+            }
+        }) {
+            TemplatesView { id in pendingOpen = id }
+                .preferredColorScheme(.dark)
+                .tint(Theme.accent)
+        }
+        .sheet(item: $pickedTemplate) { t in
+            TemplateDetailSheet(template: t) { id in
+                pickedTemplate = nil
+                library.reload()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { openProject = OpenProject(id: id) }
+            }
+            .presentationDetents([.medium])
+            .presentationDragIndicator(.visible)
+            .preferredColorScheme(.dark)
         }
         .fullScreenCover(item: $openProject, onDismiss: { library.reload() }) { p in
             EditorView(projectID: p.id)
@@ -127,6 +154,26 @@ struct HomeView: View {
                 .background(Theme.panelHigh, in: RoundedRectangle(cornerRadius: 20))
             }
             .buttonStyle(.plain)
+        }
+    }
+
+    private var templatesSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Şablonlar").font(.system(size: 20, weight: .bold))
+                Spacer()
+                Button("Tümü (\(templates.templates.count))") { showTemplates = true }
+                    .font(.system(size: 14, weight: .semibold))
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 12) {
+                    ForEach(Array(templates.templates.prefix(14))) { t in
+                        TemplateCard(template: t, compact: true)
+                            .frame(width: 118)
+                            .onTapGesture { pickedTemplate = t }
+                    }
+                }
+            }
         }
     }
 

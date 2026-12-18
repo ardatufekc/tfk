@@ -77,9 +77,7 @@ enum CompositionBuilder {
                     let vt = try vLane(lane)
                     let range = CMTimeRange(start: time(clip.start), end: time(clip.end))
                     try vt.insertTimeRange(range, of: srcV, at: at)
-                    if abs(clip.speed - 1) > 0.001 {
-                        vt.scaleTimeRange(CMTimeRange(start: at, duration: range.duration), toDuration: time(clip.duration))
-                    }
+                    applySpeed(vt, at: starts[i], srcLen: range.duration.seconds, clip: clip)
                     trackID = vt.trackID
                     orient = Orientation.from(try await srcV.load(.preferredTransform))
 
@@ -90,10 +88,7 @@ enum CompositionBuilder {
                             let offset = (aRange.start.seconds - range.start.seconds) / clip.speed
                             let insertAt = time(starts[i] + offset)
                             try? at2.insertTimeRange(aRange, of: srcA, at: insertAt)
-                            if abs(clip.speed - 1) > 0.001 {
-                                at2.scaleTimeRange(CMTimeRange(start: insertAt, duration: aRange.duration),
-                                                   toDuration: time(aRange.duration.seconds / clip.speed))
-                            }
+                            applySpeed(at2, at: starts[i] + offset, srcLen: aRange.duration.seconds, clip: clip)
                             map.clipTracks[clip.id] = at2
                         }
                     }
@@ -168,6 +163,23 @@ enum CompositionBuilder {
 
         let mix = audioMix(project, map: map)
         return BuildResult(composition: comp, videoComposition: vc, audioMix: mix, box: box, audioMap: map)
+    }
+
+    /// Sabit hız ya da hız eğrisi uygular
+    static func applySpeed(_ track: AVMutableCompositionTrack, at: Double, srcLen: Double, clip: Clip) {
+        if clip.speedCurve == .none {
+            if abs(clip.speed - 1) > 0.001 {
+                track.scaleTimeRange(CMTimeRange(start: time(at), duration: time(srcLen)), toDuration: time(srcLen / clip.speed))
+            }
+            return
+        }
+        let seg = srcLen / Double(SpeedCurve.segments)
+        var cursor = at
+        for k in 0..<SpeedCurve.segments {
+            let target = seg / (clip.speed * clip.speedCurve.factor(k))
+            track.scaleTimeRange(CMTimeRange(start: time(cursor), duration: time(seg)), toDuration: time(target))
+            cursor += target
+        }
     }
 
     // MARK: Ses miksajı (ses seviyesi, fade, keyframe)

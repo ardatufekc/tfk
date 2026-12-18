@@ -105,23 +105,33 @@ struct EditorToolbar: View {
 
     @ViewBuilder private func clipTools(_ id: UUID) -> some View {
         let clip = vm.clipIndex(id).map { vm.project.clips[$0] }
+        let isVideo = clip?.kind == .video
         ToolButton(icon: "scissors", title: "Böl") { vm.splitAtPlayhead() }
-        if clip?.kind == .video {
+        if isVideo {
             ToolButton(icon: "speedometer", title: "Hız") { open(.speed) }
             ToolButton(icon: "speaker.wave.2", title: "Ses") { open(.volume) }
-            ToolButton(icon: "waveform.badge.minus", title: "Sesi ayır") { Task { await vm.extractAudioFromSelectedClip() } }
         }
-        ToolButton(icon: "move.3d", title: "Dönüştür") { open(.transform) }
+        ToolButton(icon: "sparkles.rectangle.stack", title: "Animasyon", active: !(clip?.animation.isEmpty ?? true)) { open(.animation) }
+        ToolButton(icon: "wand.and.rays", title: "Efekt", active: (clip?.effect ?? .none) != .none) { open(.effect) }
         ToolButton(icon: "camera.filters", title: "Filtre") { open(.filter) }
         ToolButton(icon: "slider.horizontal.3", title: "Ayarla") { open(.adjust) }
+        ToolButton(icon: "move.3d", title: "Dönüştür") { open(.transform) }
+        ToolButton(icon: "crop", title: "Kırp") { open(.crop) }
+        ToolButton(icon: "circle.dashed.inset.filled", title: "Maske", active: (clip?.mask.kind ?? .none) != .none) { open(.mask) }
+        ToolButton(icon: "person.crop.rectangle", title: "Arka plan sil", active: clip?.removeBackground ?? false) { vm.toggleRemoveBackground() }
         ToolButton(icon: "wand.and.stars", title: "Yeşil ekran", active: clip?.chroma.enabled ?? false) { open(.chroma) }
-        if clip?.kind == .video {
+        if isVideo {
+            ToolButton(icon: "gyroscope", title: "Sabitle", active: !(clip?.stabData.isEmpty ?? true)) { Task { await vm.stabilizeSelectedClip() } }
+            ToolButton(icon: "viewfinder", title: "Oto kadraj") { Task { await vm.autoReframeSelectedClip() } }
+            ToolButton(icon: "backward.end.alt", title: "Ters") { Task { await vm.reverseSelectedClip() } }
             ToolButton(icon: "snowflake", title: "Dondur") { Task { await vm.freezeFrame() } }
+            ToolButton(icon: "waveform.badge.minus", title: "Sesi ayır") { Task { await vm.extractAudioFromSelectedClip() } }
+            ToolButton(icon: "waveform.circle", title: "Ses efekti") { open(.voiceFX) }
         }
         ToolButton(icon: "plus.square.on.square", title: "Kopyala") { vm.duplicateSelection() }
         ToolButton(icon: "arrow.left", title: "Sola") { vm.moveSelectedClip(by: -1) }
         ToolButton(icon: "arrow.right", title: "Sağa") { vm.moveSelectedClip(by: 1) }
-        if clip?.kind == .video {
+        if isVideo {
             ToolButton(icon: "square.and.arrow.down", title: "Sesi kaydet") { exportAudio() }
         }
         ToolButton(icon: "trash", title: "Sil", tint: .red) { vm.deleteSelection() }
@@ -135,6 +145,11 @@ struct EditorToolbar: View {
         ToolButton(icon: "move.3d", title: "Dönüştür") { open(.transform) }
         ToolButton(icon: "circle.lefthalf.filled", title: "Karışım") { open(.blend) }
         ToolButton(icon: "wand.and.stars", title: "Yeşil ekran", active: layer?.chroma.enabled ?? false) { open(.chroma) }
+        ToolButton(icon: "person.crop.rectangle", title: "Arka plan sil", active: layer?.removeBackground ?? false) { vm.toggleRemoveBackground() }
+        ToolButton(icon: "circle.dashed.inset.filled", title: "Maske", active: (layer?.mask.kind ?? .none) != .none) { open(.mask) }
+        ToolButton(icon: "sparkles.rectangle.stack", title: "Animasyon", active: !(layer?.animation.isEmpty ?? true)) { open(.animation) }
+        ToolButton(icon: "wand.and.rays", title: "Efekt", active: (layer?.effect ?? .none) != .none) { open(.effect) }
+        ToolButton(icon: "crop", title: "Kırp") { open(.crop) }
         ToolButton(icon: "camera.filters", title: "Filtre") { open(.filter) }
         ToolButton(icon: "slider.horizontal.3", title: "Ayarla") { open(.adjust) }
         if layer?.kind == .video {
@@ -155,6 +170,7 @@ struct EditorToolbar: View {
         ToolButton(icon: "move.3d", title: "Dönüştür") { open(.transform) }
         ToolButton(icon: "arrow.right.to.line", title: "Başlangıç") { vm.setSelectedTextStartToPlayhead() }
         ToolButton(icon: "arrow.left.to.line", title: "Bitiş") { vm.setSelectedTextEndToPlayhead() }
+        ToolButton(icon: "person.wave.2", title: "Seslendir") { open(.tts) }
         ToolButton(icon: "scissors", title: "Böl") { vm.splitAtPlayhead() }
         if item?.isCaption == true {
             ToolButton(icon: "checkmark.rectangle.stack", title: "Tümüne uygula") { vm.applyStyleToAllCaptions() }
@@ -170,6 +186,9 @@ struct EditorToolbar: View {
         ToolButton(icon: "scissors", title: "Böl") { vm.splitAtPlayhead() }
         ToolButton(icon: "speaker.wave.2", title: "Ses") { open(.volume) }
         ToolButton(icon: "speedometer", title: "Hız") { open(.speed) }
+        ToolButton(icon: "waveform.circle", title: "Ses efekti") { open(.voiceFX) }
+        ToolButton(icon: "metronome", title: "Vuruşlar") { open(.beats) }
+        ToolButton(icon: "speaker.wave.1", title: "Konuşmada kıs") { Task { await vm.duckSelectedMusic() } }
         ToolButton(icon: "arrow.right.to.line", title: "Buraya taşı") {
             guard let i = vm.selectedAudioIndex else { return }
             let t = vm.currentTime

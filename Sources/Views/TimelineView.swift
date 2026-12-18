@@ -208,9 +208,11 @@ struct TimelineView: View {
             case .audios(let ids):
                 ForEach(vm.project.audios.filter { ids.contains($0.id) }) { a in
                     if a.start <= visible.upperBound && a.end >= visible.lowerBound {
-                        ItemBlock(vm: vm, target: .audio(a.id), title: a.title, icon: a.kind.icon,
+                        ItemBlock(vm: vm, target: .audio(a.id), title: a.effectName.isEmpty ? a.title : "\(a.title) · \(a.effectName)",
+                                  icon: a.kind.icon,
                                   color: a.kind == .voiceover ? Theme.voice : Theme.audio,
-                                  start: a.start, duration: a.duration, pps: pps, thumb: nil, muted: a.muted)
+                                  start: a.start, duration: a.duration, pps: pps, thumb: nil, muted: a.muted,
+                                  beats: a.timelineBeats.map { $0 - a.start })
                             .offset(x: originX + CGFloat(a.start * pps))
                     }
                 }
@@ -367,6 +369,7 @@ struct ItemBlock: View {
     let pps: Double
     let thumb: UIImage?
     var muted = false
+    var beats: [Double] = []
 
     @State private var moving = false
 
@@ -397,6 +400,17 @@ struct ItemBlock: View {
                             .font(.system(size: 8))
                             .foregroundStyle(.white)
                             .offset(x: CGFloat((t - start) * pps) - 4, y: TimelineLayout.laneH - 10)
+                    }
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .overlay(alignment: .bottomLeading) {
+            if !beats.isEmpty {
+                ZStack(alignment: .bottomLeading) {
+                    ForEach(beats.filter { $0 >= 0 && $0 <= duration }, id: \.self) { b in
+                        Circle().fill(Color.white).frame(width: 4, height: 4)
+                            .offset(x: CGFloat(b * pps) - 2, y: -3)
                     }
                 }
                 .allowsHitTesting(false)
