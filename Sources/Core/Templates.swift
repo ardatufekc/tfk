@@ -62,7 +62,7 @@ final class TemplateLibrary: ObservableObject {
     @Published private(set) var templates: [VideoTemplate] = []
     @Published private(set) var isRefreshing = false
 
-    static let categories = ["Benim", "Trend", "Reels", "Vlog", "Seyahat", "Slayt", "Beat", "Metin", "Özel gün", "İş"]
+    static let categories = ["Şablonlarım", "Trend", "Reels", "Vlog", "Seyahat", "Slayt", "Beat", "Metin", "Özel gün", "İş"]
 
     private var cacheURL: URL { MediaStore.documents.appendingPathComponent("templates_cache.json") }
     private var userURL: URL { MediaStore.documents.appendingPathComponent("templates_user.json") }
@@ -107,7 +107,7 @@ final class TemplateLibrary: ObservableObject {
 
     func templates(in category: String?) -> [VideoTemplate] {
         guard let c = category else { return templates }
-        if c == "Benim" { return templates.filter { $0.isUser == true } }
+        if c == "Şablonlarım" { return templates.filter { $0.isUser == true } }
         return templates.filter { $0.category == c && $0.isUser != true }
     }
 
@@ -132,7 +132,7 @@ final class TemplateLibrary: ObservableObject {
             TemplateText(text: $0.text, start: $0.start, end: $0.end, preset: nil, style: $0.style,
                          animIn: $0.animIn.rawValue, animOut: $0.animOut.rawValue, x: $0.transform.x, y: $0.transform.y, size: nil)
         }
-        let t = VideoTemplate(id: "user-" + UUID().uuidString, title: title, category: "Benim",
+        let t = VideoTemplate(id: "user-" + UUID().uuidString, title: title, category: "Şablonlarım",
                               description: "Kendi şablonun", aspect: p.canvas.aspect.rawValue,
                               filter: p.clips.first?.filter.rawValue, filterIntensity: p.clips.first?.filterIntensity,
                               colorHex: "#3B6CF6", icon: "star.fill", slots: slots, texts: texts, isUser: true)

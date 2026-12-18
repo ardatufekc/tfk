@@ -64,7 +64,7 @@ struct TemplatesView: View {
             ScrollView {
                 let list = library.templates(in: category)
                 if list.isEmpty {
-                    Text(category == "Benim" ? "Editörde ••• menüsünden \"Şablon olarak kaydet\" diyerek kendi şablonunu oluşturabilirsin." : "Bu kategoride şablon yok.")
+                    Text(category == "Şablonlarım" ? "Editörde logoya dokunup \"Şablon olarak kaydet\" diyerek kendi şablonunu oluşturabilirsin." : "Bu kategoride şablon yok.")
                         .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center).padding(40)
                 }
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 14) {

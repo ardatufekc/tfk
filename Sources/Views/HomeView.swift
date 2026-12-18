@@ -165,9 +165,23 @@ struct HomeView: View {
                 Button("Tümü (\(templates.templates.count))") { showTemplates = true }
                     .font(.system(size: 14, weight: .semibold))
             }
+            let mine = templates.templates(in: "Şablonlarım")
+            if !mine.isEmpty {
+                Text("Şablonlarım").font(.system(size: 14, weight: .semibold)).foregroundStyle(.secondary)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(mine) { t in
+                            TemplateCard(template: t, compact: true)
+                                .frame(width: 118)
+                                .onTapGesture { pickedTemplate = t }
+                        }
+                    }
+                }
+                Text("Hazır şablonlar").font(.system(size: 14, weight: .semibold)).foregroundStyle(.secondary)
+            }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
-                    ForEach(Array(templates.templates.prefix(14))) { t in
+                    ForEach(Array(templates.templates.filter { $0.isUser != true }.prefix(14))) { t in
                         TemplateCard(template: t, compact: true)
                             .frame(width: 118)
                             .onTapGesture { pickedTemplate = t }

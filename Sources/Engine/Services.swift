@@ -195,50 +195,84 @@ enum AutoCaptioner {
     @available(iOS 26.0, *)
     private static func runModern(comp: AVAsset, total: Double, localeID: String,
                                   progress: @escaping (Double) -> Void) async throws -> [Word] {
-        guard let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: localeID)) else {
-            throw NSError(domain: "ArdCut", code: 12, userInfo: [NSLocalizedDescriptionKey: "Bu dil cihazda desteklenmiyor."])
-        }
-        let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
-                                            attributeOptions: [.audioTimeRange])
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
-            progress(0.02)
-            try await request.downloadAndInstall()
-        }
-
+        let wanted = Locale(identifier: localeID)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("ardcut_speech.m4a")
         try await AudioTools.exportAudio(comp, to: url)
         defer { try? FileManager.default.removeItem(at: url) }
-        let file = try AVAudioFile(forReading: url)
 
-        let analyzer = SpeechAnalyzer(modules: [transcriber])
-        let collector = Task { () -> [Word] in
-            var out: [Word] = []
-            for try await result in transcriber.results {
-                let text = result.text
-                for run in text.runs {
-                    let piece = String(text[run.range].characters)
-                    guard let range = run.audioTimeRange else { continue }
-                    let start = range.start.seconds
-                    let end = range.end.seconds
-                    let parts = piece.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-                    guard !parts.isEmpty, start.isFinite, end.isFinite else { continue }
-                    let step = max(0.01, (end - start) / Double(parts.count))
-                    for (i, w) in parts.enumerated() {
-                        out.append(Word(text: w, start: start + Double(i) * step, end: start + Double(i + 1) * step))
-                    }
-                    progress(min(0.98, end / max(total, 0.1)))
-                }
+        // 1) Yeni uzun konuşma motoru (her dili desteklemiyor)
+        if let locale = await SpeechTranscriber.supportedLocale(equivalentTo: wanted) {
+            let transcriber = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [],
+                                                attributeOptions: [.audioTimeRange])
+            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+                try await request.downloadAndInstall()
             }
-            return out
+            let analyzer = SpeechAnalyzer(modules: [transcriber])
+            let collector = Task { () -> [Word] in
+                var out: [Word] = []
+                for try await result in transcriber.results {
+                    out += words(from: result.text, total: total, progress: progress)
+                }
+                return out
+            }
+            let file = try AVAudioFile(forReading: url)
+            if let last = try await analyzer.analyzeSequence(from: file) {
+                try await analyzer.finalizeAndFinish(through: last)
+            } else {
+                await analyzer.cancelAndFinishNow()
+            }
+            let w = try await collector.value
+            progress(1)
+            return w.sorted { $0.start < $1.start }
         }
-        if let last = try await analyzer.analyzeSequence(from: file) {
-            try await analyzer.finalizeAndFinish(through: last)
-        } else {
-            await analyzer.cancelAndFinishNow()
+
+        // 2) Dikte motoru: Türkçe dahil iPhone'un dikte ettiği dilleri cihazda çözer
+        if let locale = await DictationTranscriber.supportedLocale(equivalentTo: wanted) {
+            let transcriber = DictationTranscriber(locale: locale, contentHints: [], transcriptionOptions: [],
+                                                   reportingOptions: [], attributeOptions: [.audioTimeRange])
+            if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
+                try await request.downloadAndInstall()
+            }
+            let analyzer = SpeechAnalyzer(modules: [transcriber])
+            let collector = Task { () -> [Word] in
+                var out: [Word] = []
+                for try await result in transcriber.results {
+                    out += words(from: result.text, total: total, progress: progress)
+                }
+                return out
+            }
+            let file = try AVAudioFile(forReading: url)
+            if let last = try await analyzer.analyzeSequence(from: file) {
+                try await analyzer.finalizeAndFinish(through: last)
+            } else {
+                await analyzer.cancelAndFinishNow()
+            }
+            let w = try await collector.value
+            progress(1)
+            if !w.isEmpty { return w.sorted { $0.start < $1.start } }
         }
-        let words = try await collector.value
-        progress(1)
-        return words.sorted { $0.start < $1.start }
+
+        // 3) Son çare: klasik konuşma tanıma
+        return try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
+    }
+
+    @available(iOS 26.0, *)
+    private static func words(from text: AttributedString, total: Double, progress: (Double) -> Void) -> [Word] {
+        var out: [Word] = []
+        for run in text.runs {
+            let piece = String(text[run.range].characters)
+            guard let range = run.audioTimeRange else { continue }
+            let start = range.start.seconds
+            let end = range.end.seconds
+            let parts = piece.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+            guard !parts.isEmpty, start.isFinite, end.isFinite else { continue }
+            let step = max(0.01, (end - start) / Double(parts.count))
+            for (i, w) in parts.enumerated() {
+                out.append(Word(text: w, start: start + Double(i) * step, end: start + Double(i + 1) * step))
+            }
+            progress(min(0.98, end / max(total, 0.1)))
+        }
+        return out
     }
     #endif
 

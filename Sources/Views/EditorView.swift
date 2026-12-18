@@ -107,7 +107,7 @@ struct EditorView: View {
             TextField("Şablon adı", text: $templateName)
             Button("Kaydet") {
                 TemplateLibrary.shared.saveUserTemplate(from: vm.project, title: templateName.isEmpty ? "Şablonum" : templateName)
-                vm.flash("Şablonlar > Benim bölümüne kaydedildi")
+                vm.flash("Şablonlarım bölümüne kaydedildi")
             }
             Button("Vazgeç", role: .cancel) {}
         } message: {
