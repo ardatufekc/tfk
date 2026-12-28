@@ -49,6 +49,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set +e
           APP="dist/Uzer Alt Yazi Motoru.app"
           codesign --force --deep -s - "$APP" || true
           xattr -cr "$APP" || true
