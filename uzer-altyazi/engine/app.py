@@ -1,0 +1,32 @@
+"""Uzer Alt Yazı Motoru — masaüstü başlatıcı (Mac + Windows). Sunucuyu başlatır, durum penceresi gösterir."""
+import threading, sys, os
+import uzer_engine as eng
+
+def run_server():
+    try: eng.main()
+    except OSError as e:
+        eng.log("sunucu başlatılamadı (zaten açık olabilir):", e)
+
+def gui():
+    import tkinter as tk
+    root = tk.Tk(); root.title("Uzer Alt Yazı Motoru"); root.geometry("420x200"); root.configure(bg="#0d0d10"); root.resizable(False, False)
+    tk.Label(root, text="UZER ALT YAZI", fg="#ffffff", bg="#0d0d10", font=("Helvetica", 18, "bold")).pack(pady=(18, 2))
+    tk.Label(root, text="Motor çalışıyor — Premiere'de Uzer Alt Yazı panelini kullanabilirsin.", fg="#9a9aa8", bg="#0d0d10", font=("Helvetica", 11)).pack()
+    st = tk.Label(root, text="", fg="#6be39a", bg="#0d0d10", font=("Helvetica", 11)); st.pack(pady=12)
+    tk.Label(root, text="Bu pencereyi kapatma; küçültebilirsin.", fg="#6d6d7a", bg="#0d0d10", font=("Helvetica", 10)).pack()
+    tk.Label(root, text="designed by Arda Tüfekçi", fg="#6d6d7a", bg="#0d0d10", font=("Helvetica", 9)).pack(side="bottom", pady=6)
+    def tick():
+        s = eng.STATE
+        txt = {"hazir": "✓ Hazır", "indiriliyor": "⏳ " + s.get("message", ""), "hata": "✗ " + s.get("message", "")}.get(s.get("models"), "⏳ Başlatılıyor...")
+        busy = [j for j in eng.JOBS.values() if j.get("status") == "calisiyor"]
+        if busy: txt = "⏳ " + busy[0].get("stage", "") + f"  %{int(busy[0].get('progress', 0) * 100)}"
+        st.config(text=txt, fg="#ff6b6b" if s.get("models") == "hata" else "#6be39a")
+        root.after(700, tick)
+    tick(); root.mainloop(); os._exit(0)
+
+if __name__ == "__main__":
+    threading.Thread(target=run_server, daemon=True).start()
+    try: gui()
+    except Exception as e:
+        eng.log("arayüz yok:", e)
+        threading.Event().wait()

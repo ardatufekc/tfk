@@ -1,0 +1,9 @@
+faster-whisper==1.2.1
+av
+numpy<2.4
+transformers==4.57.1
+huggingface_hub
+tokenizers
+safetensors
+onnxruntime
+pyinstaller==6.16.0

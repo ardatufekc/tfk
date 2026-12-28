@@ -3,6 +3,7 @@ name: IPA derle
 on:
   push:
     branches: [main]
+    paths-ignore: ['uzer-altyazi/**', '.github/workflows/altyazi.yml']
   workflow_dispatch:
 
 permissions:
