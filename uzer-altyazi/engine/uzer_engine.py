@@ -29,7 +29,8 @@ ALIGN_REPO = "mpoyraz/wav2vec2-xls-r-300m-cv7-turkish"
 
 def log(*a):
     line = time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a)
-    print(line, flush=True)
+    try: print(line, flush=True)
+    except Exception: pass
     try:
         with open(LOG, "a", encoding="utf-8") as f: f.write(line + "\n")
     except Exception: pass
