@@ -1,6 +1,25 @@
 """Uzer Alt Yazı Motoru — masaüstü başlatıcı (Mac + Windows). Sunucuyu başlatır, durum penceresi gösterir."""
-import threading, sys, os
-import uzer_engine as eng
+import threading, sys, os, traceback, time
+
+def _crashlog(txt):
+    # .app'in yanına (ör. Downloads/Uzer Alt Yazi) ve kullanıcı klasörüne hata kaydı yaz
+    paths = []
+    try:
+        exe = os.path.abspath(sys.executable)
+        app = exe.split(".app/")[0] + ".app" if ".app/" in exe else os.path.dirname(exe)
+        paths.append(os.path.join(os.path.dirname(app), "motor-hata.txt"))
+    except Exception: pass
+    paths.append(os.path.expanduser("~/uzer-motor-hata.txt"))
+    for p in paths:
+        try:
+            with open(p, "a", encoding="utf-8") as f: f.write(time.strftime("%Y-%m-%d %H:%M:%S ") + txt + "\n")
+            break
+        except Exception: continue
+
+try:
+    import uzer_engine as eng
+except Exception:
+    _crashlog("IMPORT HATASI\n" + traceback.format_exc()); raise
 
 def run_server():
     try: eng.main()
@@ -25,8 +44,11 @@ def gui():
     tick(); root.mainloop(); os._exit(0)
 
 if __name__ == "__main__":
+    _crashlog("başladı: " + sys.executable)
     threading.Thread(target=run_server, daemon=True).start()
+    if "--headless" in sys.argv:
+        threading.Event().wait()
     try: gui()
     except Exception as e:
-        eng.log("arayüz yok:", e)
+        _crashlog("ARAYÜZ HATASI\n" + traceback.format_exc())
         threading.Event().wait()

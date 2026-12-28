@@ -44,6 +44,23 @@ jobs:
             --collect-data onnxruntime --collect-binaries onnxruntime --collect-all av \
             --hidden-import torchaudio --exclude-module torchvision --exclude-module matplotlib \
             app.py
+      - name: İmzala ve dene (mac)
+        if: matrix.name == 'mac'
+        run: |
+          APP="dist/Uzer Alt Yazi Motoru.app"
+          codesign --force --deep -s - "$APP" || true
+          xattr -cr "$APP" || true
+          "$APP/Contents/MacOS/Uzer Alt Yazi Motoru" --headless > smoke.log 2>&1 &
+          for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; break; fi; done
+          echo "---- smoke.log"; tail -50 smoke.log || true
+          cat ~/uzer-motor-hata.txt dist/motor-hata.txt 2>/dev/null || true
+          kill %1 || true
+      - name: Dene (windows)
+        if: matrix.name == 'windows'
+        run: |
+          ("dist/Uzer Alt Yazi Motoru/Uzer Alt Yazi Motoru.exe" --headless &) ; for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; break; fi; done
+          cat ~/uzer-motor-hata.txt "dist/motor-hata.txt" 2>/dev/null || true
+          taskkill //F //IM "Uzer Alt Yazi Motoru.exe" || true
       - name: Zip (mac)
         if: matrix.name == 'mac'
         run: cd dist && ditto -c -k --keepParent "Uzer Alt Yazi Motoru.app" ../UzerAltYazi-Motor-Mac.zip && ls -lh ../*.zip
