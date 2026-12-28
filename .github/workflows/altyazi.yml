@@ -35,6 +35,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
+          pip install backports.tarfile jaraco.text jaraco.context jaraco.functools more-itertools
       - name: Hızlı test (import)
         run: python -c "import uzer_engine, faster_whisper, torch, transformers, av; print('ok', torch.__version__)"
       - name: Paketle
@@ -42,7 +43,7 @@ jobs:
           pyinstaller --noconfirm --windowed --name "Uzer Alt Yazi Motoru" \
             --collect-all faster_whisper --collect-all ctranslate2 --collect-all transformers --collect-all tokenizers \
             --collect-data onnxruntime --collect-binaries onnxruntime --collect-all av \
-            --hidden-import torchaudio --exclude-module torchvision --exclude-module matplotlib \
+            --hidden-import torchaudio --hidden-import backports.tarfile --collect-submodules backports --collect-submodules jaraco --exclude-module torchvision --exclude-module matplotlib \
             app.py
       - name: İmzala ve dene (mac)
         if: matrix.name == 'mac'
@@ -60,10 +61,13 @@ jobs:
           kill %1 || true
           gh release view altyazi-log >/dev/null 2>&1 || gh release create altyazi-log --title "Motor log" --notes "-" --prerelease || true
           gh release upload altyazi-log mac-smoke.txt --clobber || true
+          grep -q '"ok": true' smoke.log mac-smoke.txt || curl -s http://127.0.0.1:8765/health || exit 1
       - name: Dene (windows)
         if: matrix.name == 'windows'
         run: |
-          ("dist/Uzer Alt Yazi Motoru/Uzer Alt Yazi Motoru.exe" --headless &) ; for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; break; fi; done
+          set +e
+          ("dist/Uzer Alt Yazi Motoru/Uzer Alt Yazi Motoru.exe" --headless > win-smoke.txt 2>&1 &) ; OK=0; for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; OK=1; break; fi; done
+          cat win-smoke.txt; [ $OK = 1 ] || exit 1
           cat ~/uzer-motor-hata.txt "dist/motor-hata.txt" 2>/dev/null || true
           taskkill //F //IM "Uzer Alt Yazi Motoru.exe" || true
       - name: Zip (mac)
