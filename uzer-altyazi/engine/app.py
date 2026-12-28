@@ -44,6 +44,8 @@ def gui():
     tick(); root.mainloop(); os._exit(0)
 
 if __name__ == "__main__":
+    import multiprocessing
+    multiprocessing.freeze_support()
     _crashlog("başladı: " + sys.executable)
     threading.Thread(target=run_server, daemon=True).start()
     if "--headless" in sys.argv:
