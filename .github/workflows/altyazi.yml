@@ -55,13 +55,14 @@ jobs:
           codesign --force --deep -s - "$APP" || true
           xattr -cr "$APP" || true
           "$APP/Contents/MacOS/Uzer Alt Yazi Motoru" --headless > smoke.log 2>&1 &
-          for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; break; fi; done
+          OK=0; for i in $(seq 1 40); do sleep 3; if curl -s http://127.0.0.1:8765/health; then echo; echo SMOKE_OK; OK=1; break; fi; done
+          echo "OK=$OK" >> smoke.log
           echo "---- smoke.log"; tail -50 smoke.log || true
           { echo "== smoke.log"; tail -80 smoke.log; echo "== hata"; cat ~/uzer-motor-hata.txt dist/motor-hata.txt 2>/dev/null; echo "== codesign"; codesign -dv --verbose=2 "$APP" 2>&1 | head -20; echo "== spctl"; spctl -a -vv "$APP" 2>&1; echo "== file"; file "$APP/Contents/MacOS/Uzer Alt Yazi Motoru"; } > mac-smoke.txt 2>&1
           kill %1 || true
           gh release view altyazi-log >/dev/null 2>&1 || gh release create altyazi-log --title "Motor log" --notes "-" --prerelease || true
           gh release upload altyazi-log mac-smoke.txt --clobber || true
-          grep -q '"ok": true' smoke.log mac-smoke.txt || curl -s http://127.0.0.1:8765/health || exit 1
+          [ $OK = 1 ] || exit 1
       - name: Dene (windows)
         if: matrix.name == 'windows'
         run: |
