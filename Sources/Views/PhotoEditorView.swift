@@ -46,6 +46,8 @@ final class PhotoEditorModel: ObservableObject {
     @Published var adjust = Adjustments() { didSet { refresh() } }
     @Published var filter: FilterPreset = .none { didSet { refresh() } }
     @Published var intensity = 1.0 { didSet { refresh() } }
+    @Published var lutName = "" { didSet { refresh() } }
+    @Published var texture = FilmTexture() { didSet { refresh() } }
     @Published var rotate90 = 0 { didSet { refresh() } }
     @Published var flipH = false { didSet { refresh() } }
     @Published var straighten = 0.0 { didSet { refresh() } }
@@ -86,6 +88,8 @@ final class PhotoEditorModel: ObservableObject {
         texts = []
         adjust = Adjustments()
         filter = .none
+        lutName = ""
+        texture = FilmTexture()
         rotate90 = 0; flipH = false; straighten = 0; zoom = 1; pan = .zero
         aspect = .original
         background = .keep
@@ -169,7 +173,8 @@ final class PhotoEditorModel: ObservableObject {
         var img = geometry(base)
         let canvas = img.extent
         img = ImageFX.adjust(img, adjust)
-        img = ImageFX.filter(img, filter, intensity: intensity)
+        img = ImageFX.filter(img, filter, intensity: intensity, lut: lutName)
+        img = FilmFX.apply(img, texture, seed: 3)
 
         if background != .keep, let m = mask {
             let gm = geometry(m)
@@ -279,7 +284,7 @@ struct PhotoEditorView: View {
                 .frame(maxHeight: .infinity)
             if model.hasImage {
                 toolPanel
-                    .frame(height: 190)
+                    .frame(height: tool == .filter ? 270 : 190)
                     .background(Theme.panel)
                 toolTabs
             }
@@ -454,28 +459,11 @@ struct PhotoEditorView: View {
     }
 
     private var filterPanel: some View {
-        VStack(spacing: 12) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(FilterPreset.allCases) { f in
-                        Button { model.filter = f } label: {
-                            Text(f.title)
-                                .font(.system(size: 12, weight: .semibold))
-                                .frame(width: 70, height: 56)
-                                .background(model.filter == f ? Theme.accent : Theme.panelHigh, in: RoundedRectangle(cornerRadius: 10))
-                                .foregroundStyle(.white)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            if model.filter != .none {
-                SliderRow(title: "Yoğunluk", value: $model.intensity, range: 0...1, format: { String(format: "%.0f%%", $0 * 100) })
-                    .padding(.horizontal, 16)
-            }
+        VStack(spacing: 10) {
+            SavedLooksRow(model: model)
+            LookPicker(filter: $model.filter, lutName: $model.lutName, intensity: $model.intensity, texture: $model.texture)
         }
-        .padding(.vertical, 14)
+        .padding(.vertical, 10)
     }
 
     private var cropPanel: some View {
@@ -648,5 +636,84 @@ struct CheckerBoard: View {
             }
         }
         .background(Color(white: 0.18))
+    }
+}
+
+
+// MARK: - Kaydedilen ayarlar ("Benim ayarım")
+
+struct SavedLook: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var name: String
+    var adjust: Adjustments
+    var filter: FilterPreset
+    var intensity: Double
+    var lutName: String
+    var texture: FilmTexture
+}
+
+enum SavedLookStore {
+    static var url: URL { MediaStore.documents.appendingPathComponent("photo-looks.json") }
+    static func load() -> [SavedLook] {
+        guard let d = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([SavedLook].self, from: d)) ?? []
+    }
+    static func save(_ looks: [SavedLook]) {
+        if let d = try? JSONEncoder().encode(looks) { try? d.write(to: url, options: .atomic) }
+    }
+}
+
+struct SavedLooksRow: View {
+    @ObservedObject var model: PhotoEditorModel
+    @State private var looks: [SavedLook] = SavedLookStore.load()
+    @State private var naming = false
+    @State private var name = ""
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                Button { name = ""; naming = true } label: {
+                    Label("Ayarımı kaydet", systemImage: "bookmark")
+                        .font(.system(size: 12, weight: .semibold))
+                        .padding(.horizontal, 12).padding(.vertical, 7)
+                        .background(Theme.accent, in: Capsule())
+                }
+                .buttonStyle(.plain)
+                ForEach(looks) { l in
+                    Button {
+                        model.adjust = l.adjust
+                        model.filter = l.filter
+                        model.intensity = l.intensity
+                        model.lutName = l.lutName
+                        model.texture = l.texture
+                    } label: {
+                        Text(l.name)
+                            .font(.system(size: 12, weight: .semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 7)
+                            .background(Theme.panelHigh, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            looks.removeAll { $0.id == l.id }
+                            SavedLookStore.save(looks)
+                        } label: { Label("Sil", systemImage: "trash") }
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
+            .foregroundStyle(.white)
+        }
+        .alert("Ayarı kaydet", isPresented: $naming) {
+            TextField("Ad (ör. Story gece)", text: $name)
+            Button("Kaydet") {
+                looks.append(SavedLook(name: name.isEmpty ? "Ayarım \(looks.count + 1)" : name, adjust: model.adjust,
+                                       filter: model.filter, intensity: model.intensity, lutName: model.lutName, texture: model.texture))
+                SavedLookStore.save(looks)
+            }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Renk, ayarlar ve film dokusu kaydedilir; sonraki fotoğrafa tek dokunuşla uygularsın.")
+        }
     }
 }

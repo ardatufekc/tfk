@@ -55,6 +55,7 @@ struct EditorToolbar: View {
 
     @ViewBuilder private var mainTools: some View {
         ToolButton(icon: "scissors", title: "Düzenle") { selectClipAtPlayhead() }
+        ToolButton(icon: "waveform.path.badge.minus", title: "Oto kesim", active: !vm.cutMarks.isEmpty) { open(.autoCut) }
         ToolButton(icon: "music.note", title: "Ses") { submenu = .audio }
         ToolButton(icon: "textformat", title: "Metin") { submenu = .text }
         ToolButton(icon: "captions.bubble", title: "Altyazı") { submenu = .captions }
@@ -62,6 +63,8 @@ struct EditorToolbar: View {
         ToolButton(icon: "camera.filters", title: "Filtre") { selectClipAtPlayhead(); open(.filter) }
         ToolButton(icon: "slider.horizontal.3", title: "Ayarla") { selectClipAtPlayhead(); open(.adjust) }
         ToolButton(icon: "aspectratio", title: "Format") { open(.canvas) }
+        ToolButton(icon: "rectangle.split.1x2", title: "Sinema şeridi", active: vm.project.canvas.letterbox > 0) { open(.canvas) }
+        ToolButton(icon: "paintpalette", title: "Stiller") { open(.styles) }
         ToolButton(icon: "photo.on.rectangle", title: "Kapak") { open(.cover) }
         ToolButton(icon: "plus.rectangle.on.rectangle", title: "Klip ekle") { openPicker(.main) }
     }
@@ -72,6 +75,7 @@ struct EditorToolbar: View {
             ToolButton(icon: "music.note.list", title: "Müzik ekle") { openImporter(.audio) }
             ToolButton(icon: "film.stack", title: "Videodan ses") { openPicker(.audioFromVideo) }
             ToolButton(icon: "mic.fill", title: "Seslendirme") { open(.voiceover) }
+            ToolButton(icon: "slider.vertical.3", title: "Ses dengele") { Task { await vm.levelClipAudio() } }
             ToolButton(icon: "waveform.badge.minus", title: "Klipten ayır") {
                 selectClipAtPlayhead()
                 Task { await vm.extractAudioFromSelectedClip() }

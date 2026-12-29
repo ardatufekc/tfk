@@ -85,7 +85,8 @@ enum FrameRenderer {
             img = ImageFX.chroma(img, c.chroma)
             if c.removeBackground { img = MediaFX.removePerson(img) }
             img = ImageFX.adjust(img, c.adjust)
-            img = ImageFX.filter(img, c.filter, intensity: c.filterIntensity)
+            img = ImageFX.filter(img, c.filter, intensity: c.filterIntensity, lut: c.lutName)
+            img = FilmFX.apply(img, c.texture, seed: (t * 24).rounded())
             img = MediaFX.applyMask(img, c.mask)
             return img
         }
@@ -129,7 +130,8 @@ enum FrameRenderer {
             img = ImageFX.chroma(img, l.chroma)
             if l.removeBackground { img = MediaFX.removePerson(img) }
             img = ImageFX.adjust(img, l.adjust)
-            img = ImageFX.filter(img, l.filter, intensity: l.filterIntensity)
+            img = ImageFX.filter(img, l.filter, intensity: l.filterIntensity, lut: l.lutName)
+            img = FilmFX.apply(img, l.texture, seed: (t * 24).rounded())
             img = MediaFX.applyMask(img, l.mask)
             let base = KeyframeMath.transform(l.transformKeys, base: l.transform, at: local)
             let (tr, blur) = MediaFX.animate(base, l.animation, local: local, duration: l.duration)
@@ -140,6 +142,9 @@ enum FrameRenderer {
             out = ImageFX.blend(img, over: out, mode: l.blend).cropped(to: canvas)
         }
 
+        // Sinema şeritleri
+        out = letterbox(out, p.canvas, t: t, duration: p.duration, size: size)
+
         // Metinler ve altyazılar
         for item in p.texts where t >= item.start && t < item.end {
             if let img = textImage(item, at: t, size: size) {
@@ -148,6 +153,25 @@ enum FrameRenderer {
         }
 
         return out.cropped(to: canvas)
+    }
+
+    static func letterbox(_ img: CIImage, _ c: CanvasSettings, t: Double, duration: Double, size: CGSize) -> CIImage {
+        guard c.letterbox > 0.001 else { return img }
+        let end = c.letterboxEnd > c.letterboxStart ? c.letterboxEnd : duration + 1
+        guard t >= c.letterboxStart, t <= end else { return img }
+        var k = 1.0
+        if c.letterboxAnimate {
+            let a = 0.6
+            k = min(1, max(0, (t - c.letterboxStart) / a))
+            if c.letterboxEnd > c.letterboxStart { k = min(k, max(0, (end - t) / a)) }
+            k = k * k * (3 - 2 * k)
+        }
+        let h = CGFloat(c.letterbox * k) * size.height
+        guard h > 0.5 else { return img }
+        let black = CIImage(color: .black)
+        let top = black.cropped(to: CGRect(x: 0, y: size.height - h, width: size.width, height: h))
+        let bottom = black.cropped(to: CGRect(x: 0, y: 0, width: size.width, height: h))
+        return top.composited(over: bottom.composited(over: img))
     }
 
     // MARK: Kaynak kare

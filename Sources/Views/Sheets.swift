@@ -185,62 +185,23 @@ struct FilterSheet: View {
     var body: some View {
         let filter = vm.visual(\.filter, \.filter, FilterPreset.none)
         let intensity = vm.visual(\.filterIntensity, \.filterIntensity, 1)
-        VStack(spacing: 12) {
-            SheetHeader(title: "Filtre")
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(FilterPreset.allCases) { f in
-                        Button {
-                            filter.wrappedValue = f
-                            vm.endLive()
-                        } label: {
-                            VStack(spacing: 6) {
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(swatch(f))
-                                    .frame(width: 58, height: 58)
-                                    .overlay(RoundedRectangle(cornerRadius: 10)
-                                        .stroke(filter.wrappedValue == f ? Theme.accent : .clear, lineWidth: 3))
-                                    .overlay(f == .none ? Image(systemName: "nosign").foregroundStyle(.white) : nil)
-                                Text(f.title).font(.system(size: 11, weight: .medium))
-                            }
-                        }
-                        .buttonStyle(.plain)
+        let lut = vm.visual(\.lutName, \.lutName, "")
+        let texture = vm.visual(\.texture, \.texture, FilmTexture())
+        VStack(spacing: 10) {
+            SheetHeader(title: "Filtre ve renk")
+            LookPicker(filter: filter, lutName: lut, intensity: intensity, texture: texture, onEnd: { vm.endLive() })
+            Button("Tüm kliplere uygula") {
+                let f = filter.wrappedValue, k = intensity.wrappedValue, l = lut.wrappedValue, tx = texture.wrappedValue
+                vm.edit { p in
+                    for i in p.clips.indices {
+                        p.clips[i].filter = f; p.clips[i].filterIntensity = k; p.clips[i].lutName = l; p.clips[i].texture = tx
                     }
                 }
-                .padding(.horizontal, 18)
-            }
-            if filter.wrappedValue != .none {
-                SliderRow(title: "Yoğunluk", value: intensity, range: 0...1, format: pct, onEnd: { vm.endLive() }, resetValue: 1)
-                    .padding(.horizontal, 18)
-            }
-            Button("Tüm kliplere uygula") {
-                let f = filter.wrappedValue, k = intensity.wrappedValue
-                vm.edit { p in for i in p.clips.indices { p.clips[i].filter = f; p.clips[i].filterIntensity = k } }
                 vm.flash("Tüm kliplere uygulandı")
             }
             .font(.system(size: 13, weight: .semibold))
             Spacer(minLength: 0)
         }
-    }
-
-    private func swatch(_ f: FilterPreset) -> LinearGradient {
-        let colors: [Color]
-        switch f {
-        case .none: colors = [Color(white: 0.25), Color(white: 0.15)]
-        case .vivid: colors = [.orange, .pink]
-        case .warm: colors = [.orange, .yellow]
-        case .cool: colors = [.blue, .cyan]
-        case .cinematic: colors = [Color(red: 0.1, green: 0.4, blue: 0.45), .orange]
-        case .vintage: colors = [Color(red: 0.6, green: 0.45, blue: 0.3), Color(red: 0.3, green: 0.2, blue: 0.15)]
-        case .drama: colors = [Color(white: 0.1), Color(red: 0.5, green: 0.3, blue: 0.3)]
-        case .fade: colors = [Color(white: 0.7), Color(red: 0.6, green: 0.6, blue: 0.7)]
-        case .mono, .noir, .tonal: colors = [.white, .black]
-        case .chrome: colors = [.red, .blue]
-        case .instant: colors = [Color(red: 0.9, green: 0.8, blue: 0.6), Color(red: 0.5, green: 0.6, blue: 0.5)]
-        case .process: colors = [.teal, .purple]
-        case .transfer: colors = [Color(red: 0.8, green: 0.6, blue: 0.3), Color(red: 0.3, green: 0.4, blue: 0.5)]
-        }
-        return LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
     }
 }
 
@@ -428,8 +389,67 @@ struct CanvasSheet: View {
                 SliderRow(title: "Bulanıklık", value: canvas.blurAmount, range: 0.1...1, format: pct, onEnd: { vm.endLive() })
                     .padding(.horizontal, 18)
             }
+            Divider().padding(.horizontal, 18)
+            letterboxSection(canvas)
             Spacer(minLength: 0)
         }
+    }
+}
+
+extension CanvasSheet {
+    @ViewBuilder func letterboxSection(_ canvas: Binding<CanvasSettings>) -> some View {
+        let size = vm.project.renderSize(.p1080)
+        let ratios: [(String, Double)] = [("2.39:1", 2.39), ("2.0:1", 2.0), ("1.85:1", 1.85)]
+        VStack(spacing: 10) {
+            HStack {
+                Label("Sinema şeridi", systemImage: "rectangle.split.1x2")
+                    .font(.system(size: 14, weight: .semibold))
+                Spacer()
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    chip("Kapalı", canvas.wrappedValue.letterbox < 0.001) { canvas.wrappedValue.letterbox = 0; vm.endLive() }
+                    ForEach(ratios, id: \.0) { r in
+                        let band = Self.band(for: r.1, size: size)
+                        chip(r.0, abs(canvas.wrappedValue.letterbox - band) < 0.002 && band > 0) {
+                            canvas.wrappedValue.letterbox = band > 0 ? band : 0.08
+                            vm.endLive()
+                        }
+                    }
+                }
+            }
+            SliderRow(title: "Kalınlık", value: canvas.letterbox, range: 0...0.4, format: pct, onEnd: { vm.endLive() }, resetValue: 0)
+            if canvas.wrappedValue.letterbox > 0.001 {
+                Toggle("Açılış / kapanış animasyonu", isOn: Binding(get: { canvas.wrappedValue.letterboxAnimate },
+                                                                    set: { canvas.wrappedValue.letterboxAnimate = $0; vm.endLive() }))
+                    .font(.system(size: 13))
+                HStack(spacing: 10) {
+                    Button("Buradan başlat") { canvas.wrappedValue.letterboxStart = vm.currentTime; vm.endLive() }
+                    Button("Burada bitir") {
+                        canvas.wrappedValue.letterboxEnd = max(vm.currentTime, canvas.wrappedValue.letterboxStart + 0.5); vm.endLive()
+                    }
+                    Button("Tüm video") { canvas.wrappedValue.letterboxStart = 0; canvas.wrappedValue.letterboxEnd = 0; vm.endLive() }
+                }
+                .font(.system(size: 12, weight: .semibold))
+            }
+        }
+        .padding(.horizontal, 18)
+    }
+
+    /// İstenen sinema oranı için bant yüksekliği (tuvalin oranından)
+    static func band(for ratio: Double, size: CGSize) -> Double {
+        guard size.width > 0, size.height > 0 else { return 0 }
+        let visibleH = Double(size.width) / ratio
+        return max(0, (1 - visibleH / Double(size.height)) / 2)
+    }
+
+    private func chip(_ t: String, _ on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(t, action: action)
+            .font(.system(size: 12, weight: .semibold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(on ? Theme.accent : Theme.panelHigh, in: Capsule())
+            .foregroundStyle(.white)
+            .buttonStyle(.plain)
     }
 }
 

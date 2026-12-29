@@ -48,6 +48,14 @@ struct Adjustments: Codable, Equatable {
 
 enum FilterPreset: String, Codable, CaseIterable, Identifiable {
     case none, vivid, warm, cool, cinematic, vintage, drama, fade, mono, noir, chrome, instant, process, tonal, transfer
+    // Sinema
+    case tealOrange, blockbuster, bleach, moody, cineNoir, neonNight, desert, matrix, arctic, goldenHour, pastelCine, thriller
+    // Film
+    case kodak2383, portra, eterna, ektar, cinestill, triX, matte
+    // Story
+    case instaGlow, pastel, analog, flashNight, summer, winter, peach, cleanSkin, softBW, y2k
+    // Kullanıcının .cube dosyası
+    case custom
     var id: String { rawValue }
     var title: String {
         switch self {
@@ -66,6 +74,36 @@ enum FilterPreset: String, Codable, CaseIterable, Identifiable {
         case .process: return "Proses"
         case .tonal: return "Tonal"
         case .transfer: return "Retro"
+        case .tealOrange: return "Teal & Orange"
+        case .blockbuster: return "Blockbuster"
+        case .bleach: return "Bleach Bypass"
+        case .moody: return "Moody"
+        case .cineNoir: return "Sinema Noir"
+        case .neonNight: return "Neon Gece"
+        case .desert: return "Çöl"
+        case .matrix: return "Matrix"
+        case .arctic: return "Kuzey"
+        case .goldenHour: return "Altın Saat"
+        case .pastelCine: return "Pastel Sinema"
+        case .thriller: return "Gerilim"
+        case .kodak2383: return "Kodak 2383"
+        case .portra: return "Portra 400"
+        case .eterna: return "Eterna"
+        case .ektar: return "Ektar 100"
+        case .cinestill: return "CineStill 800T"
+        case .triX: return "Tri-X S/B"
+        case .matte: return "Matte"
+        case .instaGlow: return "Parlak"
+        case .pastel: return "Pastel"
+        case .analog: return "Analog"
+        case .flashNight: return "Flaş Gece"
+        case .summer: return "Sıcak Yaz"
+        case .winter: return "Soğuk Kış"
+        case .peach: return "Şeftali"
+        case .cleanSkin: return "Temiz Ten"
+        case .softBW: return "Yumuşak S/B"
+        case .y2k: return "Y2K"
+        case .custom: return "LUT"
         }
     }
 }
@@ -403,6 +441,9 @@ struct Clip: Identifiable, Codable, Equatable {
     var adjust = Adjustments()
     var filter: FilterPreset = .none
     var filterIntensity = 1.0
+    /// Kullanıcı LUT dosyası (filter == .custom iken)
+    var lutName = ""
+    var texture = FilmTexture()
     var chroma = ChromaKey()
     /// Bir sonraki klibe geçiş
     var transition = Transition()
@@ -467,6 +508,8 @@ struct OverlayLayer: Identifiable, Codable, Equatable {
     var adjust = Adjustments()
     var filter: FilterPreset = .none
     var filterIntensity = 1.0
+    var lutName = ""
+    var texture = FilmTexture()
     var blend: BlendMode = .normal
     var chroma = ChromaKey()
     var removeBackground = false
@@ -653,6 +696,12 @@ struct CanvasSettings: Codable, Equatable {
     var background: BackgroundKind = .color
     var bgHex = "#000000"
     var blurAmount = 0.6
+    /// Sinema şeritleri: her bandın yüksekliği (tuval yüksekliğine oranla, 0 = kapalı)
+    var letterbox = 0.0
+    var letterboxAnimate = false
+    var letterboxStart = 0.0
+    /// 0 = videonun sonuna kadar
+    var letterboxEnd = 0.0
 }
 
 enum ExportResolution: String, Codable, CaseIterable, Identifiable {

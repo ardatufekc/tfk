@@ -186,7 +186,71 @@ enum AutoCaptioner {
         #else
         words = try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
         #endif
+        words = clean(words)
+        // Kaçan kelimeleri tamamla: konuşma olup yazı çıkmayan yerleri tekrar dinle
+        words = await fillGaps(comp: comp, project: project, words: words, localeID: localeID)
         return group(clean(words), maxWords: maxWords, style: project.captionStyle, total: total)
+    }
+
+    /// Sadece kelimeleri döner (oto kesim için)
+    static func transcribeWords(project: EditorProject, localeID: String, progress: @escaping (Double) -> Void) async throws -> [Word] {
+        let comp = try await CompositionBuilder.speechAudio(project)
+        let total = project.duration
+        guard total > 0.3, !comp.tracks.isEmpty else { return [] }
+        var words: [Word]
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            words = try await runModern(comp: comp, total: total, localeID: localeID, progress: progress)
+        } else {
+            words = try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
+        }
+        #else
+        words = try await runLegacy(comp: comp, total: total, localeID: localeID, progress: progress)
+        #endif
+        words = clean(words)
+        return await fillGaps(comp: comp, project: project, words: words, localeID: localeID)
+    }
+
+    // MARK: Boşluk doldurma
+
+    private static func fillGaps(comp: AVAsset, project: EditorProject, words: [Word], localeID: String) async -> [Word] {
+        guard let regions = try? await AudioFX.speechRegions(project: project), !regions.isEmpty,
+              let recognizer = SFSpeechRecognizer(locale: Locale(identifier: localeID)), recognizer.isAvailable else { return words }
+        let onDevice = recognizer.supportsOnDeviceRecognition
+        let sorted = words.sorted { $0.start < $1.start }
+        // Konuşma var ama kelime yok: bu aralıkları bul
+        var gaps: [(Double, Double)] = []
+        for r in regions {
+            var cursor = r.0
+            for w in sorted where w.end > r.0 && w.start < r.1 {
+                if w.start - 0.05 - cursor > 0.45 { gaps.append((cursor, w.start - 0.05)) }
+                cursor = max(cursor, w.end + 0.05)
+            }
+            if r.1 - cursor > 0.45 { gaps.append((cursor, r.1)) }
+        }
+        guard !gaps.isEmpty else { return words }
+        var out = words
+        for g in gaps.prefix(80) {
+            let s = max(0, g.0 - 0.3), e = min(project.duration, g.1 + 0.3)
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("ardcut_gap_\(Int(s * 1000)).m4a")
+            do {
+                try await AudioTools.exportAudio(comp, to: url, timeRange: CMTimeRange(start: CompositionBuilder.time(s),
+                                                                                       duration: CompositionBuilder.time(e - s)))
+                let found = try await recognize(url, recognizer: recognizer, onDevice: onDevice)
+                try? FileManager.default.removeItem(at: url)
+                for f in found {
+                    let w = Word(text: f.text, start: f.start + s, end: f.end + s)
+                    let mid = (w.start + w.end) / 2
+                    guard mid >= g.0 - 0.05, mid <= g.1 + 0.05 else { continue }
+                    // Mevcut bir kelimeyle çakışıyorsa ekleme
+                    if out.contains(where: { min($0.end, w.end) - max($0.start, w.start) > 0.5 * (w.end - w.start) }) { continue }
+                    out.append(w)
+                }
+            } catch {
+                try? FileManager.default.removeItem(at: url)
+            }
+        }
+        return out.sorted { $0.start < $1.start }
     }
 
     // MARK: Yeni motor (iOS 26: SpeechAnalyzer, cihaz içinde, uzun ses)
@@ -228,7 +292,7 @@ enum AutoCaptioner {
 
         // 2) Dikte motoru: Türkçe dahil iPhone'un dikte ettiği dilleri cihazda çözer
         if let locale = await DictationTranscriber.supportedLocale(equivalentTo: wanted) {
-            let transcriber = DictationTranscriber(locale: locale, contentHints: [], transcriptionOptions: [],
+            let transcriber = DictationTranscriber(locale: locale, contentHints: [], transcriptionOptions: [.punctuation],
                                                    reportingOptions: [], attributeOptions: [.audioTimeRange])
             if let request = try await AssetInventory.assetInstallationRequest(supporting: [transcriber]) {
                 try await request.downloadAndInstall()
@@ -259,19 +323,45 @@ enum AutoCaptioner {
     @available(iOS 26.0, *)
     private static func words(from text: AttributedString, total: Double, progress: (Double) -> Void) -> [Word] {
         var out: [Word] = []
+        var pending: [String] = []   // zamanı olmayan parçalar (kaybolmasın)
+        func flushPending(before next: Double?) {
+            guard !pending.isEmpty else { return }
+            let s0 = out.last?.end ?? max(0, (next ?? 0) - 0.3 * Double(pending.count))
+            let e0 = max(s0 + 0.15 * Double(pending.count), next ?? (s0 + 0.3 * Double(pending.count)))
+            let step = (e0 - s0) / Double(pending.count)
+            for (i, w) in pending.enumerated() {
+                out.append(Word(text: w, start: s0 + Double(i) * step, end: s0 + Double(i + 1) * step))
+            }
+            pending = []
+        }
         for run in text.runs {
             let piece = String(text[run.range].characters)
-            guard let range = run.audioTimeRange else { continue }
+            let parts = piece.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+            guard !parts.isEmpty else { continue }
+            guard let range = run.audioTimeRange, range.start.seconds.isFinite, range.end.seconds.isFinite else {
+                // Noktalama ise önceki kelimeye ekle, kelimeyse sonra zaman ver
+                if parts.allSatisfy({ $0.allSatisfy { $0.isPunctuation } }), !out.isEmpty, pending.isEmpty {
+                    out[out.count - 1].text += parts.joined()
+                } else {
+                    pending += parts
+                }
+                continue
+            }
             let start = range.start.seconds
             let end = range.end.seconds
-            let parts = piece.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-            guard !parts.isEmpty, start.isFinite, end.isFinite else { continue }
-            let step = max(0.01, (end - start) / Double(parts.count))
+            flushPending(before: start)
+            // Uzun parçalarda süreyi harf sayısına göre dağıt
+            let weights = parts.map { Double(max(1, $0.filter { $0.isLetter || $0.isNumber }.count)) + 1.5 }
+            let totalW = weights.reduce(0, +)
+            var t = start
             for (i, w) in parts.enumerated() {
-                out.append(Word(text: w, start: start + Double(i) * step, end: start + Double(i + 1) * step))
+                let d = max(0.01, (end - start) * weights[i] / totalW)
+                out.append(Word(text: w, start: t, end: t + d))
+                t += d
             }
             progress(min(0.98, end / max(total, 0.1)))
         }
+        flushPending(before: nil)
         return out
     }
     #endif
@@ -287,15 +377,22 @@ enum AutoCaptioner {
         let chunk = onDevice ? min(total, 600) : 50.0
         var words: [Word] = []
         var offset = 0.0
+        let overlap = chunk < total ? 2.0 : 0.0
         while offset < total - 0.2 {
-            let len = min(chunk, total - offset)
+            let len = min(chunk + overlap, total - offset)
             let url = FileManager.default.temporaryDirectory.appendingPathComponent("ardcut_speech_\(Int(offset)).m4a")
             try await AudioTools.exportAudio(comp, to: url, timeRange: CMTimeRange(start: CompositionBuilder.time(offset),
                                                                                    duration: CompositionBuilder.time(len)))
             let found = try await recognize(url, recognizer: recognizer, onDevice: onDevice)
-            words += found.map { Word(text: $0.text, start: $0.start + offset, end: $0.end + offset) }
+            // Parçalar 2 sn üst üste biner; sınırda kesilen kelime kaybolmaz, tekrar edenler atılır
+            let lastEnd = words.last?.end ?? -1
+            for f in found {
+                let w = Word(text: f.text, start: f.start + offset, end: f.end + offset)
+                if w.start < lastEnd - 0.05 { continue }
+                words.append(w)
+            }
             try? FileManager.default.removeItem(at: url)
-            offset += len
+            offset += chunk
             progress(min(1, offset / total))
         }
         return words

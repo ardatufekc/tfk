@@ -34,6 +34,9 @@ final class EditorViewModel: ObservableObject {
     @Published var snapIndicator: Double?
     @Published var eyedropperActive = false
     @Published var coverEditing = false
+    /// Oto kesim analizinin işaretleri (uygulanana kadar videoya dokunulmaz)
+    @Published var cutMarks: [CutMark] = []
+    @Published var cutSettings = AutoCutSettings()
 
     let player = AVPlayer()
     let projectID: UUID

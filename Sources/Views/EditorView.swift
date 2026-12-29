@@ -3,7 +3,7 @@ import PhotosUI
 import UniformTypeIdentifiers
 
 enum EditorSheet: String, Identifiable {
-    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover, cover, mask, crop, animation, effect, voiceFX, beats, tts
+    case speed, volume, adjust, filter, transform, blend, chroma, text, captions, autoCaption, canvas, export, transition, voiceover, cover, mask, crop, animation, effect, voiceFX, beats, tts, autoCut, styles
     var id: String { rawValue }
 }
 
@@ -50,6 +50,7 @@ struct EditorView: View {
             }
             .frame(maxHeight: .infinity)
             transportBar
+            CutMarksBar(vm: vm, openSheet: { sheet = .autoCut })
             TimelineView(vm: vm, thumbs: thumbs,
                          onAddClip: { openPicker(.main) },
                          onTransition: { sheet = .transition })
@@ -289,9 +290,11 @@ struct EditorView: View {
         case .voiceFX: VoiceEffectSheet(vm: vm).presentationDetents([.medium])
         case .beats: BeatSheet(vm: vm).presentationDetents([.height(320)])
         case .tts: TTSSheet(vm: vm).presentationDetents([.height(380)])
+        case .autoCut: AutoCutSheet(vm: vm).presentationDetents([.medium, .large])
+        case .styles: StyleSheet(vm: vm).presentationDetents([.medium, .large])
         case .volume: VolumeSheet(vm: vm).presentationDetents([.height(330)])
         case .adjust: AdjustSheet(vm: vm).presentationDetents([.height(340), .large])
-        case .filter: FilterSheet(vm: vm).presentationDetents([.height(260)])
+        case .filter: FilterSheet(vm: vm).presentationDetents([.height(330), .medium])
         case .transform: TransformSheet(vm: vm).presentationDetents([.height(380)])
         case .blend: BlendSheet(vm: vm).presentationDetents([.height(260)])
         case .chroma: ChromaSheet(vm: vm, startEyedropper: { sheet = nil; vm.pause(); vm.eyedropperActive = true })
@@ -300,7 +303,7 @@ struct EditorView: View {
             .presentationDetents([.height(380), .large])
         case .captions: CaptionListSheet(vm: vm, openAuto: { sheet = .autoCaption }).presentationDetents([.medium, .large])
         case .autoCaption: AutoCaptionSheet(vm: vm).presentationDetents([.height(380)])
-        case .canvas: CanvasSheet(vm: vm).presentationDetents([.height(360)])
+        case .canvas: CanvasSheet(vm: vm).presentationDetents([.height(560), .large])
         case .export: ExportSheet(vm: vm, exporter: exporter, share: { url in sheet = nil; shareURL = url })
             .presentationDetents([.large]).interactiveDismissDisabled(isExporting)
         case .transition: TransitionSheet(vm: vm).presentationDetents([.medium, .large])

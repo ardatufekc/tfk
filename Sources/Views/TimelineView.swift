@@ -165,6 +165,24 @@ struct TimelineView: View {
                     }
                 }
             }
+            // Oto kesim işaretleri (dokun: aç / kapat)
+            ForEach(vm.cutMarks.filter { $0.end >= visible.lowerBound && $0.start <= visible.upperBound }) { m in
+                let color = CutMarkStyle.color(m.kind)
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(m.enabled ? color.opacity(0.55) : Color.black.opacity(0.25))
+                    .overlay(RoundedRectangle(cornerRadius: 3).stroke(m.enabled ? color : Color.white.opacity(0.5),
+                                                                       style: StrokeStyle(lineWidth: 1.5, dash: m.enabled ? [] : [3, 2])))
+                    .overlay(alignment: .top) {
+                        if CGFloat(m.duration * pps) > 14 {
+                            Image(systemName: m.enabled ? "scissors" : "xmark")
+                                .font(.system(size: 9, weight: .bold)).foregroundStyle(.white).padding(.top, 3)
+                        }
+                    }
+                    .frame(width: max(5, CGFloat(m.duration * pps)), height: TimelineLayout.mainH)
+                    .contentShape(Rectangle())
+                    .onTapGesture { vm.toggleCutMark(m.id) }
+                    .offset(x: originX + CGFloat(m.start * pps))
+            }
             // Klip ekle
             Button(action: onAddClip) {
                 Image(systemName: "plus")

@@ -250,3 +250,101 @@ extension EditorViewModel {
         }
     }
 }
+
+// MARK: - Oto kesim (önce analiz, sonra senin seçimin)
+
+extension EditorViewModel {
+    func analyzeCuts() async {
+        let p = project
+        let settings = cutSettings
+        if settings.detectFillers { _ = await AutoCaptioner.authorize() }
+        pause()
+        busyMessage = "Video dinleniyor…"
+        busyProgress = 0
+        defer { busyMessage = nil; busyProgress = nil }
+        do {
+            let marks = try await AutoCut.analyze(project: p, settings: settings) { [weak self] v in
+                Task { @MainActor in self?.busyProgress = v }
+            }
+            cutMarks = marks
+            if marks.isEmpty { flash("Kesilecek yer bulunamadı") }
+        } catch is CancellationError {
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func cutCount(_ k: CutKind) -> (on: Int, all: Int) {
+        let m = cutMarks.filter { $0.kind == k }
+        return (m.filter(\.enabled).count, m.count)
+    }
+
+    func setCutKind(_ k: CutKind, enabled: Bool) {
+        for i in cutMarks.indices where cutMarks[i].kind == k { cutMarks[i].enabled = enabled }
+    }
+
+    func toggleCutMark(_ id: UUID) {
+        guard let i = cutMarks.firstIndex(where: { $0.id == id }) else { return }
+        cutMarks[i].enabled.toggle()
+    }
+
+    var cutTotal: Double {
+        AutoCut.merged(cutMarks.filter { $0.enabled && !($0.kind == .breath && cutSettings.breathMode == 1) }.map { ($0.start, $0.end) })
+            .reduce(0) { $0 + $1.1 - $1.0 }
+    }
+
+    func applyCuts() {
+        let s = cutSettings
+        let enabled = cutMarks.filter(\.enabled)
+        guard !enabled.isEmpty else { flash("Seçili kesim yok"); return }
+        let mute = s.breathMode == 1 ? enabled.filter { $0.kind == .breath }.map { ($0.start, $0.end) } : []
+        let cuts = enabled.filter { !(s.breathMode == 1 && $0.kind == .breath) }.map { ($0.start, $0.end) }
+        let removed = AutoCut.merged(cuts).reduce(0) { $0 + $1.1 - $1.0 }
+        edit { p in
+            if !mute.isEmpty { p.muteRanges(mute) }
+            let joins = p.removeTimeRanges(cuts)
+            if s.zoomOnCuts {
+                // Kesim sonrası klipler sırayla hafif yakın / normal
+                var zoomed = false
+                for id in joins.reversed() {
+                    guard let i = p.clips.firstIndex(where: { $0.id == id }) else { continue }
+                    zoomed.toggle()
+                    if zoomed && p.clips[i].transformKeys.isEmpty {
+                        p.clips[i].transform.scale = max(p.clips[i].transform.scale, 1) * (1 + s.zoomAmount)
+                    }
+                }
+            }
+        }
+        cutMarks = []
+        flash(String(format: "%d kesim uygulandı, %.1f sn kısaldı", cuts.count, removed))
+    }
+
+    func clearCuts() { cutMarks = [] }
+
+    // MARK: Ses dengeleme
+
+    func levelClipAudio() async {
+        let clips = project.clips
+        pause()
+        busyMessage = "Klip sesleri ölçülüyor…"
+        busyProgress = 0
+        defer { busyMessage = nil; busyProgress = nil }
+        var levels: [UUID: Double] = [:]
+        for (n, c) in clips.enumerated() {
+            if let l = await Loudness.level(of: c) { levels[c.id] = l }
+            busyProgress = Double(n + 1) / Double(max(1, clips.count))
+        }
+        guard levels.count >= 2 else { flash("Dengelenecek en az iki sesli klip lazım"); return }
+        // En sessiz kliplere göre hizala (ses yükseltilemez, yüksekler kısılır)
+        let sorted = levels.values.sorted()
+        let target = sorted[max(0, sorted.count / 4)]
+        edit { p in
+            for i in p.clips.indices {
+                guard let l = levels[p.clips[i].id] else { continue }
+                let gain = pow(10, (target - l) / 20)
+                p.clips[i].volume = clamp(gain, 0.15, 1)
+            }
+        }
+        flash("Klip sesleri dengelendi")
+    }
+}

@@ -40,7 +40,7 @@ enum ImageFX {
         return img.cropped(to: extent)
     }
 
-    static func filter(_ input: CIImage, _ preset: FilterPreset, intensity: Double) -> CIImage {
+    static func filter(_ input: CIImage, _ preset: FilterPreset, intensity: Double, lut: String = "") -> CIImage {
         guard preset != .none, intensity > 0.001 else { return input }
         let extent = input.extent
         var out: CIImage
@@ -48,6 +48,14 @@ enum ImageFX {
         switch preset {
         case .none:
             out = input
+        case .custom:
+            guard let p = LUTStore.cube(lut) else { return input }
+            out = Looks.apply(input, cube: p.data, size: p.size)
+        case .tealOrange, .blockbuster, .bleach, .moody, .cineNoir, .neonNight, .desert, .matrix, .arctic, .goldenHour,
+             .pastelCine, .thriller, .kodak2383, .portra, .eterna, .ektar, .cinestill, .triX, .matte, .instaGlow, .pastel,
+             .analog, .flashNight, .summer, .winter, .peach, .cleanSkin, .softBW, .y2k:
+            guard let cube = Looks.cube(for: preset) else { return input }
+            out = Looks.apply(input, cube: cube, size: Looks.cubeSize)
         case .vivid:
             out = input.applyingFilter("CIVibrance", parameters: ["inputAmount": 0.8])
                 .applyingFilter("CIColorControls", parameters: [kCIInputContrastKey: 1.1, kCIInputSaturationKey: 1.15])

@@ -197,7 +197,7 @@ struct TextEditSheet: View {
             ForEach(TextPresets.all) { preset in
                 Button {
                     var s = preset.style
-                    s.size = item.wrappedValue.style.size
+                    if !preset.exactSize { s.size = item.wrappedValue.style.size }
                     item.wrappedValue.style = s
                     vm.endLive()
                 } label: {
@@ -360,6 +360,7 @@ struct AutoCaptionSheet: View {
     @ObservedObject var vm: EditorViewModel
     @State private var language = "tr-TR"
     @State private var maxWords = 4
+    @State private var styleChoice = 0
     @State private var running = false
     @State private var progress = 0.0
     @State private var message: String?
@@ -378,6 +379,16 @@ struct AutoCaptionSheet: View {
                 .pickerStyle(.segmented)
                 Stepper("Satır başına en fazla \(maxWords) kelime", value: $maxWords, in: 1...10)
                     .font(.system(size: 14, weight: .medium))
+                HStack {
+                    Text("Stil").font(.system(size: 14, weight: .medium))
+                    Spacer()
+                    Picker("", selection: $styleChoice) {
+                        Text("Mevcut").tag(0)
+                        Text("Hazır Font 1").tag(1)
+                        Text("Varsayılan").tag(2)
+                    }
+                    .pickerStyle(.menu)
+                }
                 if running {
                     ProgressView(value: progress)
                     Text("Konuşma yazıya çevriliyor…").font(.footnote).foregroundStyle(.secondary)
@@ -418,6 +429,8 @@ struct AutoCaptionSheet: View {
         progress = 0
         message = nil
         defer { running = false }
+        if styleChoice == 1 { vm.edit { $0.captionStyle = TextPresets.hazirFont1 } }
+        if styleChoice == 2 { vm.edit { $0.captionStyle = TextStyle.caption } }
         do {
             let items = try await AutoCaptioner.run(project: vm.project, localeID: language, maxWords: maxWords) { p in
                 Task { @MainActor in progress = p }

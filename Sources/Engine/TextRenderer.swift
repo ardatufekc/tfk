@@ -164,9 +164,16 @@ enum TextPresets {
         let id: String
         let title: String
         let style: TextStyle
+        /// Boyutu da birebir uygula (hazır altyazı stilleri)
+        var exactSize = false
     }
 
+    /// Premiere'deki altyazı stilinin birebiri: Montserrat Bold, 40 punto, beyaz
+    static let hazirFont1 = TextStyle(fontName: "Montserrat-Thin", bold: true, size: 40.0 / 1728.0, colorHex: "#FFFFFF",
+                                      strokeHex: "#000000", strokeWidth: 0.18, shadow: true, highlightHex: "#FFFFFF")
+
     static let all: [Preset] = [
+        .init(id: "hazir1", title: "Hazır Font 1", style: hazirFont1, exactSize: true),
         .init(id: "classic", title: "Klasik", style: TextStyle()),
         .init(id: "shorts", title: "Shorts", style: TextStyle(fontName: "System", bold: true, size: 0.055, colorHex: "#FFD60A",
                                                               strokeHex: "#000000", strokeWidth: 0.5, shadow: true)),
